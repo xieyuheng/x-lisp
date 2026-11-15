@@ -132,11 +132,11 @@ static value_t for_sexp_zh(value_t path, list_t *tokens) {
     value_t span = value_from_span_zh(token->span);
     value_t location = make_source_location_sexp_zh(path, span);
     if (string_equal(token->content, "'")) {
-      head = symbol_sexp_zh(x_object(intern_symbol("@引用")), location);
+      head = symbol_sexp_zh(x_object(intern_symbol("@引述")), location);
     } else if (string_equal(token->content, "`")) {
-      head = symbol_sexp_zh(x_object(intern_symbol("@半引用")), location);
+      head = symbol_sexp_zh(x_object(intern_symbol("@半引述")), location);
     } else if (string_equal(token->content, ",")) {
-      head = symbol_sexp_zh(x_object(intern_symbol("@去引用")), location);
+      head = symbol_sexp_zh(x_object(intern_symbol("@去引述")), location);
     } else {
       who_printf("unexpected quasiquote mark: %s", token->content);
       exit(1);

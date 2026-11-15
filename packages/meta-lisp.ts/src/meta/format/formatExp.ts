@@ -188,7 +188,7 @@ export function formatExp(exp: M.Exp): string {
     }
 
     case "QuoteExp": {
-      return `(${langKeyword("@quote", "@引用")} ${S.formatSexp(exp.sexp)})`
+      return `(${langKeyword("@quote", "@引述")} ${S.formatSexp(exp.sexp)})`
     }
 
     case "SexpExp": {

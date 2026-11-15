@@ -125,7 +125,11 @@
   (assert-equal "'(a (b) c)"
     (format-exp (parse-exp (@sexp (@quote (a (b) c))))))
   (assert-equal "'(a 1 \"b\" 3 c)"
-    (format-exp (parse-exp (@sexp (@quote (a 1 "b" 3 c)))))))
+    (format-exp (parse-exp (@sexp (@quote (a 1 "b" 3 c))))))
+  (assert-equal "'foo"
+    (format-exp (parse-exp (@sexp (@引述 foo)))))
+  (assert-equal "'(a b c)"
+    (format-exp (parse-exp (@sexp (@引述 (a b c)))))))
 
 (define-test parse-comment-test
   (assert-equal "(@comment)"

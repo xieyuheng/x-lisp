@@ -35,7 +35,7 @@ export const parseExp: S.Router<M.Exp> = S.makeRouter<M.Exp>({
     return M.QuoteExp(sexp, location)
   },
 
-  "`(@引用 ,sexp)": ({ sexp }, { location }) => {
+  "`(@引述 ,sexp)": ({ sexp }, { location }) => {
     return M.QuoteExp(sexp, location)
   },
 

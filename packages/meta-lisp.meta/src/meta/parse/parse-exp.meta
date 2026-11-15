@@ -48,7 +48,7 @@
     '(lambda @quote if when unless and or cond match multi-match
       begin let letrec @list @set @hash @sexp @text
       -> the all define @comment)
-    '(函 @引用 若 当 除非 且 或 若则 匹配 多元匹配
+    '(函 @引述 若 当 除非 且 或 若则 匹配 多元匹配
       循序 令 递归令 @列表 @集合 @散列 @符号算式 @文本
       -> 型例 泛型 定义 @注释)))
 
@@ -87,7 +87,7 @@
      (lambda-exp (parse-parameters (car sexps))
        (parse-body (cdr sexps) location)
        keyword-location))
-    ((list-has '(@quote @引用) tag)
+    ((list-has '(@quote @引述) tag)
      (@comment
        (@quote <sexp>))
      (quote-exp (car sexps) location))
