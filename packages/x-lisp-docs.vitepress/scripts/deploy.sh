@@ -4,4 +4,4 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-scripts/build.sh && npx wrangler deploy
+scripts/build.sh && pnx wrangler deploy
