@@ -13,14 +13,14 @@ import * as M from "../index.ts"
 //
 //     (cond
 //       ((ctor1? target)
-//        (let* ((v11 (ctor1-accessor1 target))
-//               (v12 (ctor1-accessor2 target))
-//               ...)
+//        (let ((v11 (ctor1-accessor1 target))
+//              (v12 (ctor1-accessor2 target))
+//              ...)
 //          body1))
 //       ((ctor2? target)
-//        (let* ((v21 (ctor2-accessor1 target))
-//               (v22 (ctor2-accessor2 target))
-//               ...)
+//        (let ((v21 (ctor2-accessor1 target))
+//              (v22 (ctor2-accessor2 target))
+//              ...)
 //          body2))
 //       ...)
 //

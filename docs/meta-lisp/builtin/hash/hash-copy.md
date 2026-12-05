@@ -15,8 +15,8 @@ Copy a hash table, returning a new hash table.
 # Examples
 
 ```meta-lisp
-(let* ((h1 (@hash "a" 1 "b" 2))
-       (h2 (hash-copy h1)))
+(let ((h1 (@hash "a" 1 "b" 2))
+      (h2 (hash-copy h1)))
   (hash-put h2 "c" 3)
   (list h1 h2))
 ;; => (@list (@hash "a" 1 "b" 2) (@hash "a" 1 "b" 2 "c" 3))
