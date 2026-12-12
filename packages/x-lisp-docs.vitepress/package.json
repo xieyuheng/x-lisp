@@ -5,13 +5,13 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@xieyuheng/x-lisp-shiki.ts": "workspace:*",
     "gray-matter": "^4.0.3",
-    "oxfmt": "0.78.0",
-    "shiki": "4.6.0",
+    "oxfmt": "0.82.0",
+    "shiki": "4.6.1",
     "vitepress": "^1.6.4",
-    "vue": "^3.5.45",
-    "wrangler": "^4.162.0"
+    "vue": "^3.5.47",
+    "wrangler": "^4.173.1"
   }
 }

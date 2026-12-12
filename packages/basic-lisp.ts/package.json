@@ -19,8 +19,8 @@
     "@xieyuheng/std.ts": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "oxfmt": "0.78.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "0.82.0",
     "typescript": "^7.0.2"
   }
 }
