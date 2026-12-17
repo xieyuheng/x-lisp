@@ -8,7 +8,7 @@
     "@types/node": "^26.6.12",
     "@xieyuheng/x-lisp-shiki.ts": "workspace:*",
     "gray-matter": "^4.0.3",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.83.0",
     "shiki": "4.6.1",
     "vitepress": "^1.6.4",
     "vue": "^3.5.47",
