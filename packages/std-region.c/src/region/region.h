@@ -1,1 +1,18 @@
 #pragma once
+
+region_t *make_region(void);
+void region_free(region_t *self);
+void region_clear(region_t *self);
+
+// Allocate uninitialized memory aligned to max_align_t.
+void *region_alloc(region_t *self, size_t size);
+
+// Allocate zeroed memory aligned to max_align_t.
+void *region_alloc_zeroed(region_t *self, size_t size);
+
+// `alignment` must be a non-zero power of two.
+void *region_alloc_aligned(region_t *self, size_t size, size_t alignment);
+void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment);
+
+region_mark_t region_mark(const region_t *self);
+void region_rewind(region_t *self, region_mark_t mark);
