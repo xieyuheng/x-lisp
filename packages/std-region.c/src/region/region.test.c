@@ -106,6 +106,42 @@ int main(void) {
     assert(zeroed_aligned[i] == 0);
   }
 
+  region_clear(region);
+  region_mark_t start = region_mark(region);
+  uint8_t *m1 = region_alloc(region, 128);
+  region_rewind(region, start);
+  uint8_t *m1_again = region_alloc(region, 128);
+  assert(m1_again == m1);
+
+  region_clear(region);
+  uint8_t *base = region_alloc(region, 100);
+  assert(base);
+  region_mark_t mark1 = region_mark(region);
+  uint8_t *after1 = region_alloc(region, 100);
+  region_mark_t mark2 = region_mark(region);
+  uint8_t *after2 = region_alloc(region, 100);
+  assert(after1 != after2);
+
+  region_rewind(region, mark2);
+  uint8_t *after2_again = region_alloc(region, 100);
+  assert(after2_again == after2);
+
+  region_rewind(region, mark1);
+  uint8_t *after1_again = region_alloc(region, 100);
+  assert(after1_again == after1);
+
+  region_clear(region);
+  region_mark_t before_chunks = region_mark(region);
+  uint8_t *c1 = region_alloc(region, 40000);
+  uint8_t *c2 = region_alloc(region, 40000);
+  assert(c1);
+  assert(c2);
+  assert(c1 != c2);
+
+  region_rewind(region, before_chunks);
+  uint8_t *c1_again = region_alloc(region, 40000);
+  assert(c1_again == c1);
+
   region_free(region);
   return 0;
 }

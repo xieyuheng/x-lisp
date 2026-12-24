@@ -1,5 +1,3 @@
-# region
-
 # self-hosting
 
 [meta-lisp.meta] [review] env.meta

@@ -129,3 +129,24 @@ void *region_alloc_zeroed(region_t *self, size_t size) {
   // Delegate to region_alloc_zeroed_aligned to match malloc's alignment guarantee.
   return region_alloc_zeroed_aligned(self, size, _Alignof(max_align_t));
 }
+
+region_mark_t region_mark(const region_t *self) {
+  assert(self);
+  assert(self->current_chunk);
+
+  return (region_mark_t) {
+    .chunk = self->current_chunk,
+    .offset = self->current_chunk->used,
+  };
+}
+
+void region_rewind(region_t *self, region_mark_t mark) {
+  assert(self);
+  assert(mark.chunk);
+
+  region_chunk_t *chunk = (region_chunk_t *) mark.chunk;
+  free_chunks(chunk->next);
+  chunk->next = NULL;
+  chunk->used = mark.offset;
+  self->current_chunk = chunk;
+}
