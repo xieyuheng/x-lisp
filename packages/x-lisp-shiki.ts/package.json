@@ -16,8 +16,8 @@
     "src"
   ],
   "devDependencies": {
-    "oxfmt": "0.83.0",
-    "shiki": "4.6.1",
-    "typescript": "^7.0.2"
+    "oxfmt": "0.84.0",
+    "shiki": "4.8.2",
+    "typescript": "^7.1.2"
   }
 }
