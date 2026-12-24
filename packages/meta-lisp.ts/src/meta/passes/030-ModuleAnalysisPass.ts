@@ -39,8 +39,8 @@ export function ModuleAnalysisPass(pkg: M.Package): ModuleAnalysisReport {
     for (const stmt of fragment.stmts) {
       if (ensureImportedModExists(pkg, stmt) === "OutcomeError") {
         moduleAnalysisReport.outcome = "OutcomeError"
-      } else {
-        submitImport(pkg, scope, stmt)
+      } else if (submitImport(pkg, scope, stmt) === "OutcomeError") {
+        moduleAnalysisReport.outcome = "OutcomeError"
       }
     }
   }
@@ -64,43 +64,81 @@ function submitImport(
   pkg: M.Package,
   scope: FragmentScope,
   stmt: M.Stmt<M.Exp>,
-): void {
+): M.Outcome {
   switch (stmt.kind) {
     case "ImportStmt": {
-      const { pkgName, modName } = stmt
-      const importedModPrivateNames = lookupModPrivateNames(
-        pkg,
-        pkgName,
-        modName,
-      )
-      for (const name of stmt.names) {
-        if (importedModPrivateNames.has(name)) continue
-        scope.importedNames.set(name, { pkgName, modName, name })
+      const pending = new Map<
+        Name,
+        { pkgName: PkgName; modName: ModName; name: Name }
+      >()
+      for (const clause of stmt.clauses) {
+        const { pkgName, modName } = clause.modRef
+        const privateNames = lookupModPrivateNames(pkg, pkgName, modName)
+        for (const name of clause.names) {
+          if (privateNames.has(name)) continue
+          if (pending.has(name)) {
+            reportDuplicateImportedName(name, clause.location)
+            return "OutcomeError"
+          }
+          pending.set(name, { pkgName, modName, name })
+        }
       }
-      return
+      for (const [name, entry] of pending) {
+        scope.importedNames.set(name, entry)
+      }
+      return "OutcomeOk"
     }
 
-    case "ImportAsStmt": {
-      const { pkgName, modName } = stmt
-      scope.importedPrefixes.set(stmt.prefix, { pkgName, modName })
-      return
+    case "ImportPrefixStmt": {
+      const pending = new Map<Prefix, { pkgName: PkgName; modName: ModName }>()
+      for (const clause of stmt.clauses) {
+        if (pending.has(clause.prefix)) {
+          reportDuplicateImportedPrefix(clause.prefix, clause.prefixLocation)
+          return "OutcomeError"
+        }
+        pending.set(clause.prefix, {
+          pkgName: clause.modRef.pkgName,
+          modName: clause.modRef.modName,
+        })
+      }
+      for (const [prefix, entry] of pending) {
+        scope.importedPrefixes.set(prefix, entry)
+      }
+      return "OutcomeOk"
     }
 
     case "ImportAllStmt": {
-      const { pkgName, modName } = stmt
-      const importedModPublicNames = lookupModPublicNames(pkg, pkgName, modName)
       const currentModDefinedNames = lookupModDefinedNames(
         pkg,
         "self",
         scope.modName,
       )
-      for (const name of importedModPublicNames) {
-        // - why: skip names already defined in the current module,
-        //   so that local definitions can override imported ones.
-        if (currentModDefinedNames.has(name)) continue
-        scope.importedNames.set(name, { pkgName, modName, name })
+      const pending = new Map<
+        Name,
+        { pkgName: PkgName; modName: ModName; name: Name }
+      >()
+      for (const modRef of stmt.moduleRefs) {
+        const { pkgName, modName } = modRef
+        const publicNames = lookupModPublicNames(pkg, pkgName, modName)
+        for (const name of publicNames) {
+          // - why: skip names already defined in the current module,
+          //   so that local definitions can override imported ones.
+          if (currentModDefinedNames.has(name)) continue
+          if (pending.has(name)) {
+            reportDuplicateImportedName(name, modRef.location)
+            return "OutcomeError"
+          }
+          pending.set(name, { pkgName, modName, name })
+        }
       }
-      return
+      for (const [name, entry] of pending) {
+        scope.importedNames.set(name, entry)
+      }
+      return "OutcomeOk"
+    }
+
+    default: {
+      return "OutcomeOk"
     }
   }
 }
@@ -110,14 +148,67 @@ function ensureImportedModExists(
   stmt: M.Stmt<M.Exp>,
 ): M.Outcome {
   switch (stmt.kind) {
-    case "ImportStmt":
-    case "ImportAsStmt":
-    case "ImportAllStmt": {
-      return ensureModExists(pkg, stmt.pkgName, stmt.modName, stmt.location)
+    case "ImportStmt": {
+      return ensureModuleRefsExist(
+        pkg,
+        stmt.clauses.map((clause) => clause.modRef),
+      )
     }
+
+    case "ImportPrefixStmt": {
+      return ensureModuleRefsExist(
+        pkg,
+        stmt.clauses.map((clause) => clause.modRef),
+      )
+    }
+
+    case "ImportAllStmt": {
+      return ensureModuleRefsExist(pkg, stmt.moduleRefs)
+    }
+
     default: {
       return "OutcomeOk"
     }
+  }
+}
+
+function ensureModuleRefsExist(
+  pkg: M.Package,
+  moduleRefs: Array<M.ModRef>,
+): M.Outcome {
+  let outcome: M.Outcome = "OutcomeOk"
+  for (const modRef of moduleRefs) {
+    outcome = M.outcomeConj([
+      outcome,
+      ensureModExists(pkg, modRef.pkgName, modRef.modName, modRef.location),
+    ])
+  }
+  return outcome
+}
+
+function reportDuplicateImportedName(
+  name: Name,
+  location: S.SourceLocation,
+): void {
+  if (M.lang === "zh") {
+    writeln(S.sourceLocationReport(location, `重复导入的名字：${name}`))
+  } else {
+    writeln(
+      S.sourceLocationReport(location, `duplicate imported name: ${name}`),
+    )
+  }
+}
+
+function reportDuplicateImportedPrefix(
+  prefix: Prefix,
+  location: S.SourceLocation,
+): void {
+  if (M.lang === "zh") {
+    writeln(S.sourceLocationReport(location, `重复导入的前缀：${prefix}`))
+  } else {
+    writeln(
+      S.sourceLocationReport(location, `duplicate imported prefix: ${prefix}`),
+    )
   }
 }
 

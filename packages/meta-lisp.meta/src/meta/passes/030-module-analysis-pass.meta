@@ -44,7 +44,9 @@
             (lambda (stmt)
               (if (is-outcome-error (ensure-imported-mod-exists package stmt))
                 (module-analysis-report-put-outcome report (outcome-error))
-                (execute-import package scope stmt)))))))
+                (if (is-outcome-error (execute-import package scope stmt))
+                  (module-analysis-report-put-outcome report (outcome-error))
+                  void)))))))
     (when (hash-has (package-config-compiler (package-config package)) "dump")
       (dump-module-analysis-report report package))
     report))
@@ -136,45 +138,238 @@
 
 (define (ensure-imported-mod-exists package stmt)
   (match stmt
-    ((import-stmt pkg-name mod-name _ location)
-     (ensure-mod-exists package pkg-name mod-name location))
-    ((import-as-stmt pkg-name mod-name _ location)
-     (ensure-mod-exists package pkg-name mod-name location))
-    ((import-all-stmt pkg-name mod-name location)
-     (ensure-mod-exists package pkg-name mod-name location))
+    ((import-stmt clauses _)
+     (ensure-module-refs-exist
+       package
+       (list-map clauses import-clause-mod-ref)))
+    ((import-prefix-stmt clauses _)
+     (ensure-module-refs-exist
+       package
+       (list-map clauses import-prefix-clause-mod-ref)))
+    ((import-all-stmt module-refs _)
+     (ensure-module-refs-exist package module-refs))
     (else (outcome-ok))))
+
+(claim ensure-module-refs-exist
+  (-> package-t (list-t mod-ref-t)
+      outcome-t))
+
+(define (ensure-module-refs-exist package module-refs)
+  (if (list-is-empty module-refs)
+    (outcome-ok)
+    (let ((mod-ref (list-head module-refs))
+           (rest (list-rest module-refs)))
+      (if (is-outcome-error
+            (ensure-mod-exists
+              package
+              (mod-ref-pkg-name mod-ref)
+              (mod-ref-mod-name mod-ref)
+              (mod-ref-location mod-ref)))
+        (outcome-error)
+        (ensure-module-refs-exist package rest)))))
 
 (claim execute-import
   (-> package-t fragment-scope-t (stmt-t exp-t)
-      void-t))
+      outcome-t))
 
 (define (execute-import package scope stmt)
   (match stmt
-    ((import-stmt pkg-name mod-name names location)
-     (let ((imported-private-names (lookup-mod-private-names package pkg-name mod-name)))
-       (list-each names
-         (lambda (name)
-           (unless (set-has imported-private-names name)
-             (hash-put (fragment-scope-imported-names scope)
-               name
-               (make-qualified-name pkg-name mod-name name)))))))
-    ((import-as-stmt pkg-name mod-name prefix location)
-     (hash-put (fragment-scope-imported-prefixes scope)
-       prefix
-       (make-qualified-prefix pkg-name mod-name))
-     void)
-    ((import-all-stmt pkg-name mod-name location)
-     (let ((imported-public-names (lookup-mod-public-names package pkg-name mod-name))
-           (current-defined-names (lookup-mod-defined-names package 'self (fragment-scope-mod-name scope))))
-       (set-each imported-public-names
-         (lambda (name)
-           ;; - why: skip names already defined in the current module,
-           ;;   so that local definitions can override imported ones.
-           (unless (set-has current-defined-names name)
-             (hash-put (fragment-scope-imported-names scope)
-               name
-               (make-qualified-name pkg-name mod-name name)))))))
-    (else void)))
+    ((import-stmt clauses _)
+     (let ((pending (make-hash)))
+       (let ((outcome (collect-import-clauses package clauses pending)))
+         (if (is-outcome-error outcome)
+           outcome
+           (begin
+             (hash-each pending
+               (lambda (name qualified-name)
+                 (hash-put (fragment-scope-imported-names scope)
+                   name qualified-name)))
+             (outcome-ok))))))
+    ((import-prefix-stmt clauses _)
+     (let ((pending (make-hash)))
+       (let ((outcome (collect-import-prefixes clauses pending)))
+         (if (is-outcome-error outcome)
+           outcome
+           (begin
+             (hash-each pending
+               (lambda (prefix qualified-prefix)
+                 (hash-put (fragment-scope-imported-prefixes scope)
+                   prefix qualified-prefix)))
+             (outcome-ok))))))
+    ((import-all-stmt module-refs _)
+     (let ((pending (make-hash))
+           (current-defined-names
+             (lookup-mod-defined-names
+               package 'self (fragment-scope-mod-name scope))))
+       (let ((outcome
+               (collect-import-all-module-refs
+                 package current-defined-names module-refs pending)))
+         (if (is-outcome-error outcome)
+           outcome
+           (begin
+             (hash-each pending
+               (lambda (name qualified-name)
+                 (hash-put (fragment-scope-imported-names scope)
+                   name qualified-name)))
+             (outcome-ok))))))
+    (else (outcome-ok))))
+
+(claim collect-import-clauses
+  (-> package-t (list-t import-clause-t) (hash-t name-t qualified-name-t)
+      outcome-t))
+
+(define (collect-import-clauses package clauses pending)
+  (if (list-is-empty clauses)
+    (outcome-ok)
+    (let ((clause (list-head clauses))
+           (rest (list-rest clauses)))
+      (let ((mod-ref (import-clause-mod-ref clause))
+             (names (import-clause-names clause))
+             (private-names
+               (lookup-mod-private-names
+                 package
+                 (mod-ref-pkg-name mod-ref)
+                 (mod-ref-mod-name mod-ref))))
+        (let ((outcome
+                (collect-import-names
+                  mod-ref
+                  names
+                  private-names
+                  pending
+                  (import-clause-location clause))))
+          (if (is-outcome-error outcome)
+            outcome
+            (collect-import-clauses package rest pending)))))))
+
+(claim collect-import-names
+  (-> mod-ref-t (list-t name-t) (set-t name-t)
+      (hash-t name-t qualified-name-t)
+      source-location-t
+      outcome-t))
+
+(define (collect-import-names mod-ref names private-names pending location)
+  (if (list-is-empty names)
+    (outcome-ok)
+    (let ((name (list-head names))
+           (rest (list-rest names)))
+      (if (set-has private-names name)
+        (collect-import-names mod-ref rest private-names pending location)
+        (if (hash-has pending name)
+          (begin
+            (println
+              (format-message-with-location
+                (@text "duplicate imported name: " (symbol-to-text name))
+                location))
+            (outcome-error))
+          (begin
+            (hash-put pending name
+              (make-qualified-name
+                (mod-ref-pkg-name mod-ref)
+                (mod-ref-mod-name mod-ref)
+                name))
+            (collect-import-names
+              mod-ref rest private-names pending location)))))))
+
+(claim collect-import-prefixes
+  (-> (list-t import-prefix-clause-t)
+      (hash-t prefix-t qualified-prefix-t)
+      outcome-t))
+
+(define (collect-import-prefixes clauses pending)
+  (if (list-is-empty clauses)
+    (outcome-ok)
+    (let ((clause (list-head clauses))
+           (rest (list-rest clauses)))
+      (let ((mod-ref (import-prefix-clause-mod-ref clause))
+             (prefix (import-prefix-clause-prefix clause)))
+        (if (hash-has pending prefix)
+          (begin
+            (println
+              (format-message-with-location
+                (@text "duplicate imported prefix: " (symbol-to-text prefix))
+                (import-prefix-clause-prefix-location clause)))
+            (outcome-error))
+          (begin
+            (hash-put pending prefix
+              (make-qualified-prefix
+                (mod-ref-pkg-name mod-ref)
+                (mod-ref-mod-name mod-ref)))
+            (collect-import-prefixes rest pending)))))))
+
+(claim collect-import-all-module-refs
+  (-> package-t (set-t name-t) (list-t mod-ref-t)
+      (hash-t name-t qualified-name-t)
+      outcome-t))
+
+(define (collect-import-all-module-refs
+  package
+  current-defined-names
+  module-refs
+  pending)
+  (if (list-is-empty module-refs)
+    (outcome-ok)
+    (let ((mod-ref (list-head module-refs))
+           (rest (list-rest module-refs)))
+      (let ((public-names
+              (lookup-mod-public-names
+                package
+                (mod-ref-pkg-name mod-ref)
+                (mod-ref-mod-name mod-ref))))
+        (let ((outcome
+                (collect-import-all-names
+                  mod-ref public-names current-defined-names pending)))
+          (if (is-outcome-error outcome)
+            outcome
+            (collect-import-all-module-refs
+              package current-defined-names rest pending)))))))
+
+(claim collect-import-all-names
+  (-> mod-ref-t (set-t name-t) (set-t name-t)
+      (hash-t name-t qualified-name-t)
+      outcome-t))
+
+(define (collect-import-all-names mod-ref names current-defined-names pending)
+  (collect-import-all-names-list
+    mod-ref
+    (set-to-list names)
+    current-defined-names
+    pending
+    (mod-ref-location mod-ref)))
+
+(claim collect-import-all-names-list
+  (-> mod-ref-t (list-t name-t) (set-t name-t)
+      (hash-t name-t qualified-name-t)
+      source-location-t
+      outcome-t))
+
+(define (collect-import-all-names-list
+  mod-ref
+  names
+  current-defined-names
+  pending
+  location)
+  (if (list-is-empty names)
+    (outcome-ok)
+    (let ((name (list-head names))
+           (rest (list-rest names)))
+      (if (set-has current-defined-names name)
+        (collect-import-all-names-list
+          mod-ref rest current-defined-names pending location)
+        (if (hash-has pending name)
+          (begin
+            (println
+              (format-message-with-location
+                (@text "duplicate imported name: " (symbol-to-text name))
+                location))
+            (outcome-error))
+          (begin
+            (hash-put pending name
+              (make-qualified-name
+                (mod-ref-pkg-name mod-ref)
+                (mod-ref-mod-name mod-ref)
+                name))
+            (collect-import-all-names-list
+              mod-ref rest current-defined-names pending location)))))))
 
 (claim ensure-mod-exists
   (-> package-t symbol-t symbol-t source-location-t

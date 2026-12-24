@@ -2,6 +2,6 @@
 
 (module cross-package-import-as)
 
-(import-as meta-math/math math)
+(import-prefix (meta-math/math math))
 
 (define (example-square x) (meta-math/math/square x))

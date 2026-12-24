@@ -1,6 +1,6 @@
 (module import-meta-math)
 
-(import meta-math/math is-even is-odd)
+(import (meta-math/math is-even is-odd))
 
 (define-test even-test
   (assert (is-even 0))

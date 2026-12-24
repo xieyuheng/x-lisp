@@ -1,6 +1,6 @@
 (module meta)
 
-(import-as ppml/ppml ppml)
+(import-prefix (ppml/ppml ppml))
 
 (claim pretty-stmt
   (all (E)
@@ -8,32 +8,29 @@
 
 (define (pretty-stmt pretty-body stmt)
   (match stmt
-    ((import-stmt pkg-name mod-name names location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (ppml/pretty-syntax "import"
-         (@list (ppml/text full))
-         (list-map names (lambda (n) (ppml/text (symbol-to-text n)))))))
-    ((import-as-stmt pkg-name mod-name prefix location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (ppml/pretty-syntax "import-as"
-         (@list (ppml/text full)
-          (ppml/text (symbol-to-text prefix))) (@list))))
-    ((import-all-stmt pkg-name mod-name location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (ppml/pretty-syntax "import-all"
-         (@list (ppml/text full)) (@list))))
+    ((import-stmt clauses location)
+     (ppml/pretty-syntax "import" (@list)
+       (list-map clauses
+         (lambda (clause)
+           (let ((mod-ref-str (format-import-module-ref (import-clause-mod-ref clause)))
+                 (names (import-clause-names clause)))
+             (ppml/pretty-application (just mod-ref-str)
+               (cons (ppml/text mod-ref-str)
+                     (list-map names (lambda (n) (ppml/text (symbol-to-text n)))))))))))
+    ((import-prefix-stmt clauses location)
+     (ppml/pretty-syntax "import-prefix" (@list)
+       (list-map clauses
+         (lambda (clause)
+           (let ((mod-ref-str (format-import-module-ref (import-prefix-clause-mod-ref clause))))
+             (ppml/pretty-application (just mod-ref-str)
+               (@list (ppml/text mod-ref-str)
+                      (ppml/text
+                        (symbol-to-text (import-prefix-clause-prefix clause))))))))))
+    ((import-all-stmt module-refs location)
+     (ppml/pretty-syntax "import-all" (@list)
+       (list-map module-refs
+         (lambda (mod-ref)
+           (ppml/text (format-import-module-ref mod-ref))))))
     ((define-function-stmt name parameters body location)
      (let ((name-str (symbol-to-text name))
             (param-nodes (list-map parameters (lambda (p) (ppml/text (symbol-to-text p)))))
@@ -178,3 +175,10 @@
         (type-node (pretty-body (pre-interface-entry-type entry))))
     (ppml/pretty-application (just (symbol-to-text (pre-interface-entry-name entry)))
       (@list name type-node))))
+
+(define (format-import-module-ref mod-ref)
+  (let ((pkg-name-str (symbol-to-text (mod-ref-pkg-name mod-ref)))
+        (mod-name-str (symbol-to-text (mod-ref-mod-name mod-ref))))
+    (if (equal pkg-name-str "self")
+      mod-name-str
+      (@text pkg-name-str "/" mod-name-str))))

@@ -2,9 +2,9 @@
 
 (define (stmt-location stmt)
   (match stmt
-    ((import-stmt pkg-name mod-names names location) location)
-    ((import-as-stmt pkg-name mod-name prefix location) location)
-    ((import-all-stmt pkg-name mod-name location) location)
+    ((import-stmt clauses location) location)
+    ((import-prefix-stmt clauses location) location)
+    ((import-all-stmt module-refs location) location)
     ((define-function-stmt name parameters body location) location)
     ((define-variable-stmt name body location) location)
     ((define-test-stmt name body location) location)

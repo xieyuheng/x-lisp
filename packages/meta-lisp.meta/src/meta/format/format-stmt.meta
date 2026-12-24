@@ -3,28 +3,21 @@
 (claim format-stmt (-> (stmt-t exp-t) text-t))
 (define (format-stmt stmt)
   (match stmt
-    ((import-stmt pkg-name mod-name names location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (@text "(import " full " "
-                (text-join (list-map names symbol-to-text) " ") ")")))
-    ((import-as-stmt pkg-name mod-name prefix location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (@text "(import-as " full " " (symbol-to-text prefix) ")")))
-    ((import-all-stmt pkg-name mod-name location)
-     (let ((mod-name-str (symbol-to-text mod-name))
-            (pkg-name-str (symbol-to-text pkg-name))
-            (full (if (equal pkg-name-str "self")
-                    mod-name-str
-                    (@text pkg-name-str "/" mod-name-str))))
-       (@text "(import-all " full ")")))
+    ((import-stmt clauses location)
+     (if (list-is-empty clauses)
+       (@text "(import)")
+       (@text "(import "
+                (text-join (list-map clauses format-import-clause) " ") ")")))
+    ((import-prefix-stmt clauses location)
+     (if (list-is-empty clauses)
+       (@text "(import-prefix)")
+       (@text "(import-prefix "
+                (text-join (list-map clauses format-import-prefix-clause) " ") ")")))
+    ((import-all-stmt module-refs location)
+     (if (list-is-empty module-refs)
+       (@text "(import-all)")
+       (@text "(import-all "
+                (text-join (list-map module-refs format-module-ref) " ") ")")))
     ((define-function-stmt name parameters body location)
      (@text "(define (" (symbol-to-text name) " "
               (text-join (list-map parameters symbol-to-text) " ") ") "
@@ -143,3 +136,23 @@
 (define (format-pre-interface-entry entry)
   (@text "(" (symbol-to-text (pre-interface-entry-name entry)) " "
            (format-exp (pre-interface-entry-type entry)) ")"))
+
+(define (format-module-ref mod-ref)
+  (let ((pkg-name-str (symbol-to-text (mod-ref-pkg-name mod-ref)))
+        (mod-name-str (symbol-to-text (mod-ref-mod-name mod-ref))))
+    (if (equal pkg-name-str "self")
+      mod-name-str
+      (@text pkg-name-str "/" mod-name-str))))
+
+(define (format-import-clause clause)
+  (let ((mod-ref-str (format-module-ref (import-clause-mod-ref clause)))
+        (names (import-clause-names clause)))
+    (if (list-is-empty names)
+      (@text "(" mod-ref-str ")")
+      (@text "(" mod-ref-str " "
+               (text-join (list-map names symbol-to-text) " ") ")"))))
+
+(define (format-import-prefix-clause clause)
+  (@text "("
+           (format-module-ref (import-prefix-clause-mod-ref clause)) " "
+           (symbol-to-text (import-prefix-clause-prefix clause)) ")"))

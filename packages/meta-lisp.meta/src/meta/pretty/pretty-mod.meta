@@ -1,6 +1,6 @@
 (module meta)
 
-(import-as ppml/ppml ppml)
+(import-prefix (ppml/ppml ppml))
 
 (claim pretty-mod-definitions (-> int-t mod-t text-t))
 (define (pretty-mod-definitions width mod)

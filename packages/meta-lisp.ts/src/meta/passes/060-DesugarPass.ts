@@ -79,7 +79,7 @@ function desugarStmt(stmt: M.Stmt<M.Exp>): M.Stmt<M.Term> {
 
     // Stmts with no Exp/Term type parameter — pass through
     case "ImportStmt":
-    case "ImportAsStmt":
+    case "ImportPrefixStmt":
     case "ImportAllStmt":
     case "ClaimTypeStmt":
     case "ExemptStmt":

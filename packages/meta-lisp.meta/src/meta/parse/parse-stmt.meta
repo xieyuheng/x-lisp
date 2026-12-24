@@ -83,30 +83,26 @@
        location))
     ((list-has '(import 导入) tag)
      (@comment
-       (import <module-name> <name> ...))
-     (let ((source (parse-import-source (car sexps))))
-       (import-stmt
-         (pair-first source)
-         (pair-second source)
-         (list-map (cdr sexps) symbol-sexp-content)
-         location)))
-    ((list-has '(import-as 导入为) tag)
+       (import
+         (<module-ref> <name> ...)
+         ...))
+     (import-stmt
+       (list-map sexps parse-import-clause)
+       location))
+    ((list-has '(import-prefix 导入前缀) tag)
      (@comment
-       (import-as <module-name> <prefix>))
-     (let ((source (parse-import-source (car sexps))))
-       (import-as-stmt
-         (pair-first source)
-         (pair-second source)
-         (symbol-sexp-content (car (cdr sexps)))
-         location)))
+       (import-prefix
+         (<module-ref> <prefix>)
+         ...))
+     (import-prefix-stmt
+       (list-map sexps parse-import-prefix-clause)
+       location))
     ((list-has '(import-all 全导入) tag)
      (@comment
-       (import-all <module-name>))
-     (let ((source (parse-import-source (car sexps))))
-       (import-all-stmt
-         (pair-first source)
-         (pair-second source)
-         location)))
+       (import-all <module-ref> ...))
+     (import-all-stmt
+       (list-map sexps parse-module-ref)
+       location))
     ((list-has '(define-enum 定义枚举) tag)
      (@comment
        (define-enum <type-name>
@@ -271,18 +267,82 @@
        (parse-exp (car (cdr elements)))
        location))))
 
-(claim parse-import-source
+(claim parse-module-ref
   (-> sexp-t
-      (pair-t symbol-t symbol-t)))
+      mod-ref-t))
 
-(define (parse-import-source sexp)
-  (let ((raw (symbol-sexp-content sexp))
-         (raw-text (symbol-to-text raw))
-         (parts (text-split raw-text "/")))
-    (if (equal (list-length parts) 1)
-      (make-pair 'self raw)
-      (make-pair (text-to-symbol (list-get parts 0))
-        (text-to-symbol (list-get parts 1))))))
+(define (parse-module-ref sexp)
+  (match sexp
+    ((symbol-sexp raw location)
+     (let ((raw-text (symbol-to-text raw))
+           (parts (text-split (symbol-to-text raw) "/")))
+       (cond
+         ((equal (list-length parts) 1)
+          (if (text-is-empty (list-get parts 0))
+            (error-with-location
+              (@text "(parse-module-ref) invalid module reference: " raw-text)
+              location)
+            (make-mod-ref 'self raw location)))
+         ((equal (list-length parts) 2)
+          (let ((pkg-name-text (list-get parts 0))
+                (mod-name-text (list-get parts 1)))
+            (if (or (text-is-empty pkg-name-text) (text-is-empty mod-name-text))
+              (error-with-location
+                (@text "(parse-module-ref) invalid module reference: " raw-text)
+                location)
+              (make-mod-ref
+                (text-to-symbol pkg-name-text)
+                (text-to-symbol mod-name-text)
+                location))))
+         (else
+          (error-with-location
+            (@text "(parse-module-ref) invalid module reference: " raw-text)
+            location)))))
+    (else
+     (error-with-location
+       "(parse-module-ref) expected symbol"
+       (sexp-location sexp)))))
+
+(claim parse-import-clause
+  (-> sexp-t
+      import-clause-t))
+
+(define (parse-import-clause sexp)
+  (match sexp
+    ((list-sexp elements location)
+     (if (list-is-empty elements)
+       (error-with-location
+         "(parse-import-clause) clause must have a module reference"
+         location)
+       (make-import-clause
+         (parse-module-ref (car elements))
+         (list-map (cdr elements) symbol-sexp-content)
+         location)))
+    (else
+     (error-with-location
+       "(parse-import-clause) expected list"
+       (sexp-location sexp)))))
+
+(claim parse-import-prefix-clause
+  (-> sexp-t
+      import-prefix-clause-t))
+
+(define (parse-import-prefix-clause sexp)
+  (match sexp
+    ((list-sexp elements location)
+     (if (equal (list-length elements) 2)
+       (let ((prefix-sexp (car (cdr elements))))
+         (make-import-prefix-clause
+           (parse-module-ref (car elements))
+           (symbol-sexp-content prefix-sexp)
+           (sexp-location prefix-sexp)))
+       (error-with-location
+         "(parse-import-prefix-clause) clause must have exactly two elements"
+         location)))
+    (else
+     (error-with-location
+       "(parse-import-prefix-clause) expected list"
+       (sexp-location sexp)))))
 
 (claim parse-explicit-data-constructor
   (-> (list-t sexp-t) source-location-t

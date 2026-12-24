@@ -1,6 +1,6 @@
 (module main)
 
-(import-as cli/cli cli)
+(import-prefix (cli/cli cli))
 
 (define (main)
   (define router (cli/new-router "meta-lisp" "0.1.0"))

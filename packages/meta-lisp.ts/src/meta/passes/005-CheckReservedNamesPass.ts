@@ -42,8 +42,12 @@ function checkStmt(stmt: M.Stmt<M.Exp>): M.Outcome {
       )
     }
 
-    case "ImportAsStmt": {
-      return checkName(stmt.prefix, stmt.location)
+    case "ImportPrefixStmt": {
+      return M.outcomeConj(
+        stmt.clauses.map((clause) =>
+          checkName(clause.prefix, clause.prefixLocation),
+        ),
+      )
     }
 
     case "DefineEnumStmt": {

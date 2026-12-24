@@ -9,27 +9,31 @@ export function formatStmt<E>(
 ): string {
   switch (stmt.kind) {
     case "ImportStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return `(${langKeyword("import", "导入")} ${modName} ${stmt.names.join(" ")})`
+      const keyword = langKeyword("import", "导入")
+      if (stmt.clauses.length === 0) return `(${keyword})`
+      const clauses = stmt.clauses.map((clause) => {
+        const modRef = formatImportModRef(clause.modRef)
+        return clause.names.length === 0
+          ? `(${modRef})`
+          : `(${modRef} ${clause.names.join(" ")})`
+      })
+      return `(${keyword} ${clauses.join(" ")})`
     }
 
-    case "ImportAsStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return `(${langKeyword("import-as", "导入为")} ${modName} ${stmt.prefix})`
+    case "ImportPrefixStmt": {
+      const keyword = langKeyword("import-prefix", "导入前缀")
+      if (stmt.clauses.length === 0) return `(${keyword})`
+      const clauses = stmt.clauses.map(
+        (clause) => `(${formatImportModRef(clause.modRef)} ${clause.prefix})`,
+      )
+      return `(${keyword} ${clauses.join(" ")})`
     }
 
     case "ImportAllStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return `(${langKeyword("import-all", "全导入")} ${modName})`
+      const keyword = langKeyword("import-all", "全导入")
+      if (stmt.moduleRefs.length === 0) return `(${keyword})`
+      const moduleRefs = stmt.moduleRefs.map(formatImportModRef)
+      return `(${keyword} ${moduleRefs.join(" ")})`
     }
 
     case "DefineFunctionStmt": {
@@ -179,4 +183,10 @@ function formatExplicitDataField<E>(
   formatBody: (body: E) => string,
 ): string {
   return `(${field.name} ${formatBody(field.type)})`
+}
+
+function formatImportModRef(modRef: M.ModRef): string {
+  return modRef.pkgName === "self"
+    ? modRef.modName
+    : `${modRef.pkgName}/${modRef.modName}`
 }

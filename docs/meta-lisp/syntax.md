@@ -66,7 +66,7 @@ All meta-Lisp syntax is presented below in groups.
 - [Modules](#modules)
   - [(module)](#module)
   - [(import)](#import)
-  - [(import-as)](#import-as)
+  - [(import-prefix)](#import-prefix)
   - [(import-all)](#import-all)
   - [(private)](#private)
 - [Testing](#testing)
@@ -1170,64 +1170,69 @@ Functions in the same module, even if written in different files, can be mutuall
 ## (import)
 
 ```meta-lisp
-(import <module-name> <name> ...)
+(import
+  (<module-ref> <name> ...)
+  ...)
 ```
 
-Imports specified names from another module.
+Imports specified names from one or more modules.
+
+`<module-ref>` is either `<module-name>` or `<package-name>/<module-name>`.
 
 After importing, names can be used directly without the qualified prefix.
 
 ```meta-lisp
-(import math pi circumference)
+(import
+  (math pi circumference)
+  (meta-math/math is-even is-odd))
 ```
 
-After this,
+After this, `pi`, `circumference`, `is-even`, and `is-odd`
+can be referenced without a qualified prefix.
+
+If the same name is imported more than once in one `(import)` statement,
+it is an error.
+
+An empty `(import)` is a no-op.
+
+## (import-prefix)
 
 ```meta-lisp
-math/pi
-math/circumference
+(import-prefix
+  (<module-ref> <prefix>)
+  ...)
 ```
 
-can be abbreviated to:
+Imports one or more modules with modified prefixes.
+
+`<module-ref>/<name>` becomes `<prefix>/<name>`.
 
 ```meta-lisp
-pi
-circumference
+(import-prefix
+  (math m)
+  (meta-math/math mm))
 ```
 
-## (import-as)
+After this, `math/pi` can be abbreviated to `m/pi`,
+and `meta-math/math/is-even` can be abbreviated to `mm/is-even`.
 
-```meta-lisp
-(import-as <module-name> <prefix>)
-```
+`(import-prefix)` only changes prefixes; it does not import names
+into unqualified scope.
 
-Imports a module with a modified prefix.
+If the same `<prefix>` is used more than once in one `(import-prefix)` statement,
+it is an error.
 
-`<module-name>/<name>` becomes `<prefix>/<name>`.
-
-```meta-lisp
-(import-as meta m)
-```
-
-After this,
-
-```meta-lisp
-meta/exp-t
-```
-
-can be abbreviated to:
-
-```meta-lisp
-m/exp-t
-```
+An empty `(import-prefix)` is a no-op.
 
 ## (import-all)
 
 ```meta-lisp
-(import-all <module-name>)
+(import-all
+  <module-ref>
+  ...)
 ```
 
-Imports all names from a module.
+Imports all public names from one or more modules.
 
 All names become referenceable without a prefix.
 
@@ -1236,6 +1241,11 @@ that name is skipped.
 
 Thus, unqualified references still resolve to the current module's own names.
 In other words, local definitions can override names introduced by `(import-all)`.
+
+If multiple modules in one `(import-all)` statement provide the same public name,
+it is an error.
+
+An empty `(import-all)` is a no-op.
 
 ## (private)
 

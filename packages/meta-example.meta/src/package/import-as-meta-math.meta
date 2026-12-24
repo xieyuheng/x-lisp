@@ -1,6 +1,6 @@
 (module import-as-meta-math)
 
-(import-as meta-math/math math)
+(import-prefix (meta-math/math math))
 
 (define-test even-test
   (assert (math/is-even 0))

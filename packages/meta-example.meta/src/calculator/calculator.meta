@@ -1,6 +1,6 @@
 (module calculator)
 
-(import-as cli/cli cli)
+(import-prefix (cli/cli cli))
 
 (define (main)
   (define router (cli/new-router "calculator" "0.1.0"))

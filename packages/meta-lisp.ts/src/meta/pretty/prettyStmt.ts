@@ -10,35 +10,30 @@ export function prettyStmt<E>(
 ): Ppml.Node {
   switch (stmt.kind) {
     case "ImportStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return Ppml.prettySyntax(
-        "import",
-        [Ppml.text(modName)],
-        stmt.names.map(Ppml.text),
+      const clauses = stmt.clauses.map((clause) =>
+        Ppml.prettyApplication([
+          Ppml.text(formatImportModRef(clause.modRef)),
+          ...clause.names.map(Ppml.text),
+        ]),
       )
+      return Ppml.prettySyntax("import", [], clauses)
     }
 
-    case "ImportAsStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return Ppml.prettySyntax(
-        "import-as",
-        [Ppml.text(modName), Ppml.text(stmt.prefix)],
-        [],
+    case "ImportPrefixStmt": {
+      const clauses = stmt.clauses.map((clause) =>
+        Ppml.prettyApplication([
+          Ppml.text(formatImportModRef(clause.modRef)),
+          Ppml.text(clause.prefix),
+        ]),
       )
+      return Ppml.prettySyntax("import-prefix", [], clauses)
     }
 
     case "ImportAllStmt": {
-      const modName =
-        stmt.pkgName === "self"
-          ? stmt.modName
-          : `${stmt.pkgName}/${stmt.modName}`
-      return Ppml.prettySyntax("import-all", [Ppml.text(modName)], [])
+      const moduleRefs = stmt.moduleRefs.map((modRef) =>
+        Ppml.text(formatImportModRef(modRef)),
+      )
+      return Ppml.prettySyntax("import-all", [], moduleRefs)
     }
 
     case "DefineFunctionStmt": {
@@ -242,4 +237,10 @@ function prettyExplicitDataField<E>(
   prettyBody: (body: E) => Ppml.Node,
 ): Ppml.Node {
   return Ppml.prettyApplication([Ppml.text(field.name), prettyBody(field.type)])
+}
+
+function formatImportModRef(modRef: M.ModRef): string {
+  return modRef.pkgName === "self"
+    ? modRef.modName
+    : `${modRef.pkgName}/${modRef.modName}`
 }

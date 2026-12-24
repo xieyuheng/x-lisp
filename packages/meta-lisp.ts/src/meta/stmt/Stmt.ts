@@ -7,7 +7,7 @@ export type { Lang }
 
 export type Stmt<E> =
   | ImportStmt
-  | ImportAsStmt
+  | ImportPrefixStmt
   | ImportAllStmt
   | DefineFunctionStmt<E>
   | DefineVariableStmt<E>
@@ -28,68 +28,107 @@ export type Stmt<E> =
   | DeclarePrimitiveVariableStmt
   | CommentStmt
 
-export type ImportStmt = {
-  kind: "ImportStmt"
+export type ModRef = {
   pkgName: string
   modName: string
+  location: SourceLocation
+}
+
+export function ModRef(
+  pkgName: string,
+  modName: string,
+  location: SourceLocation,
+): ModRef {
+  return {
+    pkgName,
+    modName,
+    location,
+  }
+}
+
+export type ImportClause = {
+  modRef: ModRef
   names: Array<string>
   location: SourceLocation
 }
 
-export function ImportStmt(
-  pkgName: string,
-  modName: string,
+export function ImportClause(
+  modRef: ModRef,
   names: Array<string>,
   location: SourceLocation,
-): ImportStmt {
+): ImportClause {
   return {
-    kind: "ImportStmt",
-    pkgName,
-    modName,
+    modRef,
     names,
     location,
   }
 }
 
-export type ImportAsStmt = {
-  kind: "ImportAsStmt"
-  pkgName: string
-  modName: string
+export type ImportPrefixClause = {
+  modRef: ModRef
   prefix: string
+  prefixLocation: SourceLocation
+}
+
+export function ImportPrefixClause(
+  modRef: ModRef,
+  prefix: string,
+  prefixLocation: SourceLocation,
+): ImportPrefixClause {
+  return {
+    modRef,
+    prefix,
+    prefixLocation,
+  }
+}
+
+export type ImportStmt = {
+  kind: "ImportStmt"
+  clauses: Array<ImportClause>
   location: SourceLocation
 }
 
-export function ImportAsStmt(
-  pkgName: string,
-  modName: string,
-  prefix: string,
+export function ImportStmt(
+  clauses: Array<ImportClause>,
   location: SourceLocation,
-): ImportAsStmt {
+): ImportStmt {
   return {
-    kind: "ImportAsStmt",
-    pkgName,
-    modName,
-    prefix,
+    kind: "ImportStmt",
+    clauses,
+    location,
+  }
+}
+
+export type ImportPrefixStmt = {
+  kind: "ImportPrefixStmt"
+  clauses: Array<ImportPrefixClause>
+  location: SourceLocation
+}
+
+export function ImportPrefixStmt(
+  clauses: Array<ImportPrefixClause>,
+  location: SourceLocation,
+): ImportPrefixStmt {
+  return {
+    kind: "ImportPrefixStmt",
+    clauses,
     location,
   }
 }
 
 export type ImportAllStmt = {
   kind: "ImportAllStmt"
-  pkgName: string
-  modName: string
+  moduleRefs: Array<ModRef>
   location: SourceLocation
 }
 
 export function ImportAllStmt(
-  pkgName: string,
-  modName: string,
+  moduleRefs: Array<ModRef>,
   location: SourceLocation,
 ): ImportAllStmt {
   return {
     kind: "ImportAllStmt",
-    pkgName,
-    modName,
+    moduleRefs,
     location,
   }
 }

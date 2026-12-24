@@ -1,6 +1,6 @@
 (module meta)
 
-(import-as ppml/ppml ppml)
+(import-prefix (ppml/ppml ppml))
 
 (claim pretty-term (-> term-t ppml/node-t))
 (define (pretty-term term)

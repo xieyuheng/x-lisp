@@ -5,22 +5,38 @@
     (format-stmt (parse-stmt (@sexp (module meta))))))
 
 (define-test parse-stmt-import-test
-  (assert-equal "(import foo a b c)"
-    (format-stmt (parse-stmt (@sexp (import foo a b c)))))
-  (assert-equal "(import meta-math/math is-even is-odd)"
-    (format-stmt (parse-stmt (@sexp (import meta-math/math is-even is-odd))))))
+  (assert-equal "(import)"
+    (format-stmt (parse-stmt (@sexp (import)))))
+  (assert-equal "(import (foo a b c))"
+    (format-stmt (parse-stmt (@sexp (import (foo a b c))))))
+  (assert-equal "(import (meta-math/math is-even is-odd))"
+    (format-stmt (parse-stmt (@sexp (import (meta-math/math is-even is-odd))))))
+  (assert-equal "(import (math pi circumference) (meta-math/math is-even is-odd))"
+    (format-stmt
+      (parse-stmt
+        (@sexp (import (math pi circumference) (meta-math/math is-even is-odd)))))))
 
-(define-test parse-stmt-import-as-test
-  (assert-equal "(import-as foo prefix)"
-    (format-stmt (parse-stmt (@sexp (import-as foo prefix)))))
-  (assert-equal "(import-as meta-math/math mm)"
-    (format-stmt (parse-stmt (@sexp (import-as meta-math/math mm))))))
+(define-test parse-stmt-import-prefix-test
+  (assert-equal "(import-prefix)"
+    (format-stmt (parse-stmt (@sexp (import-prefix)))))
+  (assert-equal "(import-prefix (foo prefix))"
+    (format-stmt (parse-stmt (@sexp (import-prefix (foo prefix))))))
+  (assert-equal "(import-prefix (meta-math/math mm) (math m))"
+    (format-stmt
+      (parse-stmt
+        (@sexp (import-prefix (meta-math/math mm) (math m))))))
+  (assert-equal "(import-prefix (foo prefix))"
+    (format-stmt (parse-stmt (@sexp (导入前缀 (foo prefix)))))))
 
 (define-test parse-stmt-import-all-test
+  (assert-equal "(import-all)"
+    (format-stmt (parse-stmt (@sexp (import-all)))))
   (assert-equal "(import-all foo)"
     (format-stmt (parse-stmt (@sexp (import-all foo)))))
-  (assert-equal "(import-all meta-math/math)"
-    (format-stmt (parse-stmt (@sexp (import-all meta-math/math))))))
+  (assert-equal "(import-all meta-math/math math)"
+    (format-stmt (parse-stmt (@sexp (import-all meta-math/math math)))))
+  (assert-equal "(import-all meta-math/math math)"
+    (format-stmt (parse-stmt (@sexp (全导入 meta-math/math math))))))
 
 (define-test parse-stmt-private-test
   (assert-equal "(private foo bar)"

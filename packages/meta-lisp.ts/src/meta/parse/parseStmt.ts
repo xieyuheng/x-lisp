@@ -148,66 +148,28 @@ export const parseStmt = S.makeRouter<M.Stmt<M.Exp>>({
     return M.DeclareModuleStmt(S.asSymbolSexp(name).content, location)
   },
 
-  "(cons* 'import modName entries)": ({ modName, entries }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportStmt(
-      pkgName,
-      moduleName,
-      S.asListSexp(entries).elements.map((x) => S.asSymbolSexp(x).content),
-      location,
-    )
+  "(cons* 'import clauses)": ({ clauses }, { location }) => {
+    return M.ImportStmt(parseImportClauses(clauses), location)
   },
 
-  "(cons* '导入 modName entries)": ({ modName, entries }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportStmt(
-      pkgName,
-      moduleName,
-      S.asListSexp(entries).elements.map((x) => S.asSymbolSexp(x).content),
-      location,
-    )
+  "(cons* '导入 clauses)": ({ clauses }, { location }) => {
+    return M.ImportStmt(parseImportClauses(clauses), location)
   },
 
-  "`(import-as ,modName ,prefix)": ({ modName, prefix }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportAsStmt(
-      pkgName,
-      moduleName,
-      S.asSymbolSexp(prefix).content,
-      location,
-    )
+  "(cons* 'import-prefix clauses)": ({ clauses }, { location }) => {
+    return M.ImportPrefixStmt(parseImportPrefixClauses(clauses), location)
   },
 
-  "`(导入为 ,modName ,prefix)": ({ modName, prefix }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportAsStmt(
-      pkgName,
-      moduleName,
-      S.asSymbolSexp(prefix).content,
-      location,
-    )
+  "(cons* '导入前缀 clauses)": ({ clauses }, { location }) => {
+    return M.ImportPrefixStmt(parseImportPrefixClauses(clauses), location)
   },
 
-  "`(import-all ,modName)": ({ modName, prefix }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportAllStmt(pkgName, moduleName, location)
+  "(cons* 'import-all moduleRefs)": ({ moduleRefs }, { location }) => {
+    return M.ImportAllStmt(parseImportAllModuleRefs(moduleRefs), location)
   },
 
-  "`(全导入 ,modName)": ({ modName, prefix }, { location }) => {
-    const { pkgName, modName: moduleName } = parseImportSource(
-      S.asSymbolSexp(modName).content,
-    )
-    return M.ImportAllStmt(pkgName, moduleName, location)
+  "(cons* '全导入 moduleRefs)": ({ moduleRefs }, { location }) => {
+    return M.ImportAllStmt(parseImportAllModuleRefs(moduleRefs), location)
   },
 
   "(cons* 'define-enum head constructors)": (
@@ -494,18 +456,72 @@ export const parseStmt = S.makeRouter<M.Stmt<M.Exp>>({
   },
 })
 
-function parseImportSource(rawModName: string): {
+function parseImportClauses(sexp: S.Sexp): Array<M.ImportClause> {
+  return S.asListSexp(sexp).elements.map((clauseSexp) => {
+    const clause = S.asListSexp(clauseSexp)
+    if (clause.elements.length === 0) {
+      throw new S.ErrorWithSourceLocation(
+        "(parse-import-clause) clause must have a module reference",
+        clause.location,
+      )
+    }
+    return M.ImportClause(
+      parseModRef(clause.elements[0]),
+      clause.elements.slice(1).map((x) => S.asSymbolSexp(x).content),
+      clause.location,
+    )
+  })
+}
+
+function parseImportPrefixClauses(sexp: S.Sexp): Array<M.ImportPrefixClause> {
+  return S.asListSexp(sexp).elements.map((clauseSexp) => {
+    const clause = S.asListSexp(clauseSexp)
+    if (clause.elements.length !== 2) {
+      throw new S.ErrorWithSourceLocation(
+        "(parse-import-prefix-clause) clause must have exactly two elements",
+        clause.location,
+      )
+    }
+    const prefix = S.asSymbolSexp(clause.elements[1])
+    return M.ImportPrefixClause(
+      parseModRef(clause.elements[0]),
+      prefix.content,
+      prefix.location,
+    )
+  })
+}
+
+function parseImportAllModuleRefs(sexp: S.Sexp): Array<M.ModRef> {
+  return S.asListSexp(sexp).elements.map(parseModRef)
+}
+
+function parseModRef(sexp: S.Sexp): M.ModRef {
+  const symbol = S.asSymbolSexp(sexp)
+  const { pkgName, modName } = parseImportSource(
+    symbol.content,
+    symbol.location,
+  )
+  return M.ModRef(pkgName, modName, symbol.location)
+}
+
+function parseImportSource(
+  rawModName: string,
+  location: S.SourceLocation,
+): {
   pkgName: string
   modName: string
 } {
-  const slashIndex = rawModName.indexOf("/")
-  if (slashIndex === -1) {
-    return { pkgName: "self", modName: rawModName }
+  const parts = rawModName.split("/")
+  if (parts.length === 1 && parts[0] !== "") {
+    return { pkgName: "self", modName: parts[0] }
   }
-  return {
-    pkgName: rawModName.slice(0, slashIndex),
-    modName: rawModName.slice(slashIndex + 1),
+  if (parts.length === 2 && parts[0] !== "" && parts[1] !== "") {
+    return { pkgName: parts[0], modName: parts[1] }
   }
+  throw new S.ErrorWithSourceLocation(
+    `invalid module reference: ${rawModName}`,
+    location,
+  )
 }
 
 const parseTypeConstructor = S.makeRouter<M.PreTypeConstructor>({
