@@ -6,9 +6,7 @@ typedef struct region_chunk_t {
   struct region_chunk_t *next;
   size_t capacity;
   size_t used;
-  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
-  // Align data to max_align_t so chunk payloads have the same guarantee as malloc.
-  _Alignas(max_align_t) uint8_t data[];
+  uint8_t *data;
 } region_chunk_t;
 
 struct region_t {
@@ -19,10 +17,14 @@ struct region_t {
 static region_chunk_t *make_chunk(size_t capacity) {
   assert(capacity > 0);
 
-  region_chunk_t *self = malloc(offsetof(region_chunk_t, data) + capacity);
+  region_chunk_t *self = malloc(sizeof(region_chunk_t));
   assert(self);
 
+  uint8_t *data = malloc(capacity);
+  assert(data);
+
   self->next = NULL;
+  self->data = data;
   self->capacity = capacity;
   self->used = 0;
   return self;
@@ -40,6 +42,7 @@ static void append_chunk(region_t *self, region_chunk_t *chunk) {
 static void free_chunks(region_chunk_t *chunk) {
   while (chunk) {
     region_chunk_t *next = chunk->next;
+    free(chunk->data);
     free(chunk);
     chunk = next;
   }
@@ -71,34 +74,46 @@ void region_clear(region_t *self) {
   self->current_chunk = self->first_chunk;
 }
 
-static size_t align_up_size(size_t size, size_t alignment) {
-  size_t remainder = size % alignment;
-  if (remainder == 0) return size;
-  return size + (alignment - remainder);
+static size_t align_padding(uintptr_t address, size_t alignment) {
+  size_t misalign = (size_t) (address % alignment);
+  return misalign == 0 ? 0 : alignment - misalign;
+}
+
+void *region_alloc_aligned(region_t *self, size_t size, size_t alignment) {
+  assert(self);
+  assert(size > 0);
+  assert(alignment > 0);
+  assert((alignment & (alignment - 1)) == 0); // power of two
+
+  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
+  // Never return memory less aligned than malloc would.
+  size_t min_alignment = _Alignof(max_align_t);
+  if (alignment < min_alignment) alignment = min_alignment;
+
+  region_chunk_t *chunk = self->current_chunk;
+  assert(chunk);
+
+  size_t padding = align_padding((uintptr_t) chunk->data + chunk->used, alignment);
+
+  if (size + padding > chunk->capacity - chunk->used) {
+    size_t capacity = size + alignment - 1;
+    if (capacity < REGION_CHUNK_CAPACITY) {
+      capacity = REGION_CHUNK_CAPACITY;
+    }
+
+    chunk = make_chunk(capacity);
+    append_chunk(self, chunk);
+    padding = align_padding((uintptr_t) chunk->data, alignment);
+  }
+
+  void *pointer = chunk->data + chunk->used + padding;
+  assert(((uintptr_t) pointer % alignment) == 0);
+  chunk->used += padding + size;
+  return pointer;
 }
 
 void *region_alloc(region_t *self, size_t size) {
-  assert(self);
-  assert(size > 0);
-
   // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
-  // Align each allocation to max_align_t to match malloc's alignment guarantee.
-  size_t alignment = _Alignof(max_align_t);
-  size_t aligned_size = align_up_size(size, alignment);
-  region_chunk_t *chunk = self->current_chunk;
-  assert(chunk);
-  assert(chunk->used % alignment == 0);
-
-  if (aligned_size > chunk->capacity - chunk->used) {
-    size_t capacity = aligned_size > REGION_CHUNK_CAPACITY
-      ? aligned_size
-      : REGION_CHUNK_CAPACITY;
-    chunk = make_chunk(capacity);
-    append_chunk(self, chunk);
-  }
-
-  void *pointer = chunk->data + chunk->used;
-  assert(((uintptr_t) pointer % alignment) == 0);
-  chunk->used += aligned_size;
-  return pointer;
+  // Delegate to region_alloc_aligned to match malloc's alignment guarantee.
+  return region_alloc_aligned(self, size, _Alignof(max_align_t));
 }

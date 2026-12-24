@@ -47,6 +47,43 @@ int main(void) {
   assert(p2[0] == 2);
   assert(p3[0] == 3);
 
+  region_clear(region);
+
+  uint8_t *a1 = region_alloc_aligned(region, 1, 64);
+  assert(a1);
+  assert(((uintptr_t) a1 % 64) == 0);
+
+  uint8_t *a2 = region_alloc_aligned(region, 33, 4096);
+  assert(a2);
+  assert(((uintptr_t) a2 % 4096) == 0);
+
+  uint8_t *a3 = region_alloc_aligned(region, 7, 1);
+  assert(a3);
+  assert(((uintptr_t) a3 % _Alignof(max_align_t)) == 0);
+
+  uint8_t *a4 = region_alloc(region, 13);
+  assert(a4);
+  assert(((uintptr_t) a4 % _Alignof(max_align_t)) == 0);
+
+  uint8_t *large = region_alloc(region, 60000);
+  assert(large);
+
+  uint8_t *a5 = region_alloc_aligned(region, 8000, 4096);
+  assert(a5);
+  assert(((uintptr_t) a5 % 4096) == 0);
+  a5[0] = 1;
+  a5[7999] = 2;
+  assert(a5[0] == 1);
+  assert(a5[7999] == 2);
+
+  uint8_t *a6 = region_alloc_aligned(region, 70000, 4096);
+  assert(a6);
+  assert(((uintptr_t) a6 % 4096) == 0);
+  a6[0] = 3;
+  a6[69999] = 4;
+  assert(a6[0] == 3);
+  assert(a6[69999] == 4);
+
   region_free(region);
   return 0;
 }

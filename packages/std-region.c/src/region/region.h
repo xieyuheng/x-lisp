@@ -11,6 +11,7 @@ void *region_alloc(region_t *self, size_t size);
 void *region_alloc_zeroed(region_t *self, size_t size);
 
 // `alignment` must be a non-zero power of two.
+// The returned pointer is aligned to at least max(alignment, _Alignof(max_align_t)).
 void *region_alloc_aligned(region_t *self, size_t size, size_t alignment);
 void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment);
 
