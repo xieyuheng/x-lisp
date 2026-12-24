@@ -112,8 +112,20 @@ void *region_alloc_aligned(region_t *self, size_t size, size_t alignment) {
   return pointer;
 }
 
+void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment) {
+  void *pointer = region_alloc_aligned(self, size, alignment);
+  memset(pointer, 0, size);
+  return pointer;
+}
+
 void *region_alloc(region_t *self, size_t size) {
   // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
   // Delegate to region_alloc_aligned to match malloc's alignment guarantee.
   return region_alloc_aligned(self, size, _Alignof(max_align_t));
+}
+
+void *region_alloc_zeroed(region_t *self, size_t size) {
+  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
+  // Delegate to region_alloc_zeroed_aligned to match malloc's alignment guarantee.
+  return region_alloc_zeroed_aligned(self, size, _Alignof(max_align_t));
 }

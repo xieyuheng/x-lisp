@@ -84,6 +84,28 @@ int main(void) {
   assert(a6[0] == 3);
   assert(a6[69999] == 4);
 
+  region_clear(region);
+  uint8_t *dirty = region_alloc(region, 1024);
+  memset(dirty, 0xff, 1024);
+  region_clear(region);
+
+  uint8_t *zeroed = region_alloc_zeroed(region, 1024);
+  assert(zeroed == dirty);
+  for (size_t i = 0; i < 1024; i++) {
+    assert(zeroed[i] == 0);
+  }
+
+  region_clear(region);
+  uint8_t *dirty_aligned = region_alloc(region, 64080);
+  memset(dirty_aligned, 0xff, 64080);
+  region_clear(region);
+
+  uint8_t *zeroed_aligned = region_alloc_zeroed_aligned(region, 60000, 4096);
+  assert(((uintptr_t) zeroed_aligned % 4096) == 0);
+  for (size_t i = 0; i < 60000; i++) {
+    assert(zeroed_aligned[i] == 0);
+  }
+
   region_free(region);
   return 0;
 }

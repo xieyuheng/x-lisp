@@ -1,7 +1,5 @@
 # region
 
-下面讨论具体的 `region_t` 结构设计。
-
 # self-hosting
 
 [meta-lisp.meta] [review] env.meta
