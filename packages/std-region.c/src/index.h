@@ -4,3 +4,4 @@
 #include "region/index.h"
 #include "memory/index.h"
 #include "char/index.h"
+#include "array/index.h"
