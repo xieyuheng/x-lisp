@@ -7,4 +7,5 @@
 #include "string/index.h"
 #include "array/index.h"
 #include "list/index.h"
+#include "hash/index.h"
 #include "buffer/index.h"
