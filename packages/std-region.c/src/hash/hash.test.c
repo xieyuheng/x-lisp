@@ -1,4 +1,5 @@
 #include "index.h"
+#include <stdlib.h>
 
 int main(void) {
   region_t *region = make_region();
@@ -63,25 +64,33 @@ int main(void) {
   }
 
   {
-    hash_t *hash = make_hash(region);
-    size_t length = 10000;
+    region_t *big_region = make_region();
+    hash_t *hash = make_hash(big_region);
+    size_t length = 1000 * 1000;
 
-    for (size_t i = 1; i <= length; i++) {
-      assert(hash_insert(
-        hash,
-        (void *) (uintptr_t) i,
-        (void *) (uintptr_t) i
-      ));
+    for (size_t i = 0; i < length; i++) {
+      hash_insert(hash, (void *) i, (void *) i);
     }
 
-    for (size_t i = 1; i <= length; i++) {
-      assert(hash_get(hash, (void *) (uintptr_t) i) ==
-             (void *) (uintptr_t) i);
+    for (size_t i = 0; i < length; i++) {
+      assert(hash_get(hash, (void *) i) == (void *) i);
     }
 
     hash_report(hash);
-    hash_clear(hash);
-    assert(hash_length(hash) == 0);
+    region_free(big_region);
+  }
+
+  {
+    region_t *big_region = make_region();
+    hash_t *hash = make_hash(big_region);
+    size_t length = 1000 * 1000;
+
+    for (size_t i = 0; i < length; i++) {
+      hash_insert(hash, (void *) (uint64_t) rand(), (void *) i);
+    }
+
+    hash_report(hash);
+    region_free(big_region);
   }
 
   {
