@@ -15,5 +15,10 @@ void *region_alloc_zeroed(region_t *self, size_t size);
 void *region_alloc_aligned(region_t *self, size_t size, size_t alignment);
 void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment);
 
+struct region_mark_t {
+  void *chunk;
+  size_t offset;
+};
+
 region_mark_t region_mark(const region_t *self);
 void region_rewind(region_t *self, region_mark_t mark);

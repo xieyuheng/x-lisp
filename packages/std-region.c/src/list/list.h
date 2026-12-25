@@ -18,6 +18,12 @@ bool list_remove(list_t *self, const void *value);
 
 void *list_find(list_t *self, const void *value);
 
+struct list_node_t {
+  list_node_t *prev;
+  list_node_t *next;
+  void *value;
+};
+
 const list_node_t *list_first_node(const list_t *self);
 const list_node_t *list_last_node(const list_t *self);
 
