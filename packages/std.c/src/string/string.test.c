@@ -148,6 +148,12 @@ int main(void) {
   assert(string_equal("  abc", string_trim_end("  abc  ")));
   assert(string_equal("abc", string_trim("  abc  ")));
 
+  assert(string_equal("", string_trim_left("   ")));
+  assert(string_equal("", string_trim_right("   ")));
+  assert(string_equal("", string_trim_start("   ")));
+  assert(string_equal("", string_trim_end("   ")));
+  assert(string_equal("", string_trim("   ")));
+
   assert(string_count_char("0aaa0", 'b') == 0);
   assert(string_count_char("0aaa0", 'a') == 3);
   assert(string_count_char("0aaa0", '0') == 2);

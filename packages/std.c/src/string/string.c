@@ -270,33 +270,26 @@ char *string_trim_right(const char *self) {
 char *string_trim_start(const char *self) {
   int index = string_find_non_blank_index(self);
   if (index == -1) {
-    return string_copy(self);
-  } else {
-    return string_substring(self, index, string_length(self));
+    return string_empty();
   }
+  return string_substring(self, index, string_length(self));
 }
 
 char *string_trim_end(const char *self) {
   int index = string_find_last_non_blank_index(self);
   if (index == -1) {
-    return string_copy(self);
-  } else {
-    return string_substring(self, 0, index + 1);
+    return string_empty();
   }
+  return string_substring(self, 0, index + 1);
 }
 
 char *string_trim(const char *self) {
   int start = string_find_non_blank_index(self);
-  int end = string_find_last_non_blank_index(self);
-  if (start == -1 && end == -1) {
-    return string_copy(self);
-  } else if (start == -1 && end != -1) {
-    return string_substring(self, 0, end + 1);
-  } else if (start != -1 && end == -1) {
-    return string_substring(self, start, string_length(self));
-  } else {
-    return string_substring(self, start, end + 1);
+  if (start == -1) {
+    return string_empty();
   }
+  int end = string_find_last_non_blank_index(self);
+  return string_substring(self, start, end + 1);
 }
 
 int string_find_substring_index(const char *self, const char *substring) {
