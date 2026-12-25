@@ -3,7 +3,7 @@
 #include "types.h"
 
 struct fs_recursive_iter_t {
-  stack_t *stack;
+  array_t *stack;
   path_t *path;
 };
 

@@ -44,7 +44,7 @@ struct gc_t {
   // - young objects whose class owns an inner buffer (need destroy_fn).
   array_t *young_resource_objects;
   array_t *remembered;
-  stack_t *work_stack;
+  array_t *work_stack;
 
   array_t *nursery_blocks;
   nursery_block_t *nursery_current;
@@ -151,7 +151,7 @@ gc_t *make_gc(void) {
   self->young_objects = make_array();
   self->young_resource_objects = make_array();
   self->remembered = make_array();
-  self->work_stack = make_stack();
+  self->work_stack = make_array();
   self->nursery_blocks = make_array();
   self->nursery_current = NULL;
   self->nursery_bytes = 0;
@@ -184,7 +184,7 @@ void gc_free(gc_t *self) {
   array_free(self->young_objects);
   array_free(self->young_resource_objects);
   array_free(self->remembered);
-  stack_free(self->work_stack);
+  array_free(self->work_stack);
   gc_nursery_free(self);
   free(self);
 }
@@ -300,13 +300,13 @@ static void gc_mark_object(gc_t *self, object_t *object) {
 
   const object_class_t *class = object->header.class;
   if (class->for_each_child_fn) {
-    stack_push(self->work_stack, object);
+    array_push(self->work_stack, object);
   }
 }
 
 static void gc_mark_drain(gc_t *self) {
-  while (!stack_is_empty(self->work_stack)) {
-    object_t *object = stack_pop(self->work_stack);
+  while (!array_is_empty(self->work_stack)) {
+    object_t *object = array_pop(self->work_stack);
     gc_mark_children(self, object, gc_mark_object);
   }
 }

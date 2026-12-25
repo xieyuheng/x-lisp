@@ -1,7 +1,7 @@
 #include "index.h"
 
 struct path_t {
-  stack_t *segment_stack;
+  array_t *segment_stack;
   char *string;
   char *root;
   bool is_absolute;
@@ -19,8 +19,8 @@ static char *path_normalize_separators(const char *string) {
 }
 
 static void path_clear(path_t *self) {
-  while (!stack_is_empty(self->segment_stack)) {
-    string_free(stack_pop(self->segment_stack));
+  while (!array_is_empty(self->segment_stack)) {
+    string_free(array_pop(self->segment_stack));
   }
   string_free(self->root);
   self->root = string_copy("");
@@ -84,7 +84,7 @@ static void path_assign(path_t *self, const char *string) {
 
 path_t *make_path(const char *string) {
   path_t *self = new(path_t);
-  self->segment_stack = make_string_stack();
+  self->segment_stack = make_array_with((free_fn_t *) string_free);
   self->string = string_copy("");
   self->root = string_copy("");
   self->is_absolute = false;
@@ -93,7 +93,7 @@ path_t *make_path(const char *string) {
 }
 
 void path_free(path_t *self) {
-  stack_free(self->segment_stack);
+  array_free(self->segment_stack);
   string_free(self->string);
   string_free(self->root);
   free(self);
@@ -102,7 +102,7 @@ void path_free(path_t *self) {
 char *path_into_string(path_t *self) {
   char *result = self->string;
   self->string = NULL;
-  stack_free(self->segment_stack);
+  array_free(self->segment_stack);
   string_free(self->root);
   free(self);
   return result;
@@ -132,7 +132,7 @@ bool path_equal(path_t *x, path_t *y) {
 }
 
 static void path_update_string(path_t *self) {
-  size_t length = stack_length(self->segment_stack);
+  size_t length = array_length(self->segment_stack);
   char *string = string_copy("");
 
   if (path_is_absolute(self)) {
@@ -154,7 +154,7 @@ static void path_update_string(path_t *self) {
   }
 
   for (size_t i = 0; i < length; i++) {
-    char *segment = stack_get(self->segment_stack, i);
+    char *segment = array_get(self->segment_stack, i);
     if (i > 0) {
       char *next = string_append(string, "/");
       string_free(string);
@@ -175,16 +175,16 @@ static void path_execute(path_t *self, char *segment) {
   } else if (string_equal(segment, ".")) {
     string_free(segment);
   } else if (string_equal(segment, "..")) {
-    if (stack_is_empty(self->segment_stack) ||
-        string_equal(stack_top(self->segment_stack), "..")) {
-      stack_push(self->segment_stack, segment);
+    if (array_is_empty(self->segment_stack) ||
+        string_equal(array_top(self->segment_stack), "..")) {
+      array_push(self->segment_stack, segment);
     } else {
       string_free(segment);
-      segment = stack_pop(self->segment_stack);
+      segment = array_pop(self->segment_stack);
       string_free(segment);
     }
   } else {
-    stack_push(self->segment_stack, segment);
+    array_push(self->segment_stack, segment);
   }
 }
 
@@ -242,43 +242,43 @@ void write_path(buffer_t *buffer, const path_t *self) {
 }
 
 size_t path_segment_length(const path_t *self) {
-  return stack_length(self->segment_stack);
+  return array_length(self->segment_stack);
 }
 
 const char *path_top_segment(const path_t *self) {
-  return stack_top(self->segment_stack);
+  return array_top(self->segment_stack);
 }
 
 const char *path_get_segment(const path_t *self, size_t index) {
-  return stack_get(self->segment_stack, index);
+  return array_get(self->segment_stack, index);
 }
 
 char *path_pop_segment(path_t *self) {
-  char *segment = stack_pop(self->segment_stack);
+  char *segment = array_pop(self->segment_stack);
   path_update_string(self);
   return segment;
 }
 
 void path_push_segment(path_t *self, char *segment) {
-  stack_push(self->segment_stack, segment);
+  array_push(self->segment_stack, segment);
   path_update_string(self);
 }
 
 static size_t find_relative_index(const path_t *from, const path_t *to) {
-  for (size_t i = 0; i < stack_length(from->segment_stack); i++) {
-    if (i >= stack_length(to->segment_stack)) {
+  for (size_t i = 0; i < array_length(from->segment_stack); i++) {
+    if (i >= array_length(to->segment_stack)) {
       return i;
     }
 
-    char *from_segment = stack_get(from->segment_stack, i);
-    char *to_segment = stack_get(to->segment_stack, i);
+    char *from_segment = array_get(from->segment_stack, i);
+    char *to_segment = array_get(to->segment_stack, i);
 
     if (!string_equal(from_segment, to_segment)) {
       return i;
     }
   }
 
-  return stack_length(from->segment_stack);
+  return array_length(from->segment_stack);
 }
 
 path_t *path_relative(const path_t *from, const path_t *to) {
@@ -303,19 +303,19 @@ path_t *path_relative(const path_t *from, const path_t *to) {
   }
 
   size_t relative_index = find_relative_index(from, to);
-  size_t from_length = stack_length(from->segment_stack);
-  size_t to_length = stack_length(to->segment_stack);
+  size_t from_length = array_length(from->segment_stack);
+  size_t to_length = array_length(to->segment_stack);
 
   path_t *relative_path = make_path("");
 
   for (size_t i = 0; i < from_length - relative_index; i++) {
-    stack_push(relative_path->segment_stack, string_copy(".."));
+    array_push(relative_path->segment_stack, string_copy(".."));
   }
 
   for (size_t i = 0; i < to_length - relative_index; i++) {
     size_t segment_index = relative_index + i;
-    char *to_segment = stack_get(to->segment_stack, segment_index);
-    stack_push(relative_path->segment_stack, string_copy(to_segment));
+    char *to_segment = array_get(to->segment_stack, segment_index);
+    array_push(relative_path->segment_stack, string_copy(to_segment));
   }
 
   path_update_string(relative_path);

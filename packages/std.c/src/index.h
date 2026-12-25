@@ -15,7 +15,6 @@
 #include "path/index.h"
 #include "fs/index.h"
 #include "array/index.h"
-#include "stack/index.h"
 #include "int/index.h"
 #include "utf8/index.h"
 #include "text/index.h"
