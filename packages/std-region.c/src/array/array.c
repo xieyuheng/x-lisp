@@ -1,5 +1,7 @@
 #include "index.h"
 
+#define DEFAULT_CAPACITY ((size_t) 32)
+
 struct array_t {
   region_t *region;
   size_t capacity;
@@ -13,7 +15,7 @@ array_t *make_array(region_t *region) {
   assert(region);
 
   array_t *self = region_alloc(region, sizeof(array_t));
-  size_t capacity = 32;
+  size_t capacity = DEFAULT_CAPACITY;
 
   self->region = region;
   self->capacity = capacity;
@@ -22,6 +24,11 @@ array_t *make_array(region_t *region) {
   self->back = 0;
   self->values = region_alloc(region, capacity * sizeof(void *));
   return self;
+}
+
+region_t *array_region(const array_t *self) {
+  assert(self);
+  return self->region;
 }
 
 void array_clear(array_t *self) {

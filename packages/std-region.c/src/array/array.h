@@ -4,6 +4,9 @@
 
 array_t *make_array(region_t *region);
 
+// Return the region that owns this array.
+region_t *array_region(const array_t *self);
+
 void array_clear(array_t *self);
 
 size_t array_length(const array_t *self);

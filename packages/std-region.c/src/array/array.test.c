@@ -6,6 +6,7 @@ int main(void) {
   {
     array_t *array = make_array(region);
     assert(array);
+    assert(array_region(array) == region);
     assert(array_length(array) == 0);
     assert(array_is_empty(array));
 
