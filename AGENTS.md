@@ -25,7 +25,8 @@ AI agent 应用中文回答用户的问题。
 
 **C packages**（共享 `builders/make/c.mk`）：
 
-- [std.c] — 基础库
+- [base.c] — region-based 内存管理风格的基础库，[std.c] 的迁移目标
+- [std.c] — 传统 malloc/free 风格的基础库
 - [cli.c] — CLI 库
 - [xvm.c] — 共享运行时与 xvm 虚拟机（值类型、GC、解析器、内建函数、VM）
 
@@ -39,7 +40,7 @@ AI agent 应用中文回答用户的问题。
 # 依赖链
 
 1. `pnpm install`
-2. C：[std.c] → [cli.c] → [xvm.c]
+2. C：[std.c] → [cli.c] → [xvm.c]；[base.c] 独立构建与测试，当前尚未被下游依赖
 3. JS：[std.ts] → [cli.ts]/[ppml.ts]/[sexp.ts] → [basic-lisp.ts]/[xvm-lisp.ts] → [meta-lisp.ts]
    （[x86-lisp.ts] 独立于编译器，不参与编译管线）
 4. `.meta` 测试依赖 [meta-lisp.ts] 编译器
