@@ -15,6 +15,25 @@ int main(void) {
   }
 
   {
+    path_t *path = make_path(region, "a:");
+    assert(!path_is_absolute(path));
+    assert(string_equal(path_raw_string(path), "a:"));
+    path_join(path, "");
+    assert(string_equal(path_raw_string(path), "a:"));
+    path_join(path, "b");
+    assert(string_equal(path_raw_string(path), "a:/b"));
+  }
+
+  {
+    path_t *path = make_path(region, "a/b");
+    path_join(path, "/");
+    assert(string_equal(path_raw_string(path), "a/b"));
+    path_join(path, "//");
+    assert(path_is_absolute(path));
+    assert(string_equal(path_raw_string(path), "//"));
+  }
+
+  {
     path_t *path = make_path(region, "a/b/c");
     assert(string_equal(path_raw_string(path), "a/b/c"));
   }

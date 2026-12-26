@@ -459,11 +459,11 @@ char *string_next_word(region_t *region, const char *self, size_t *cursor_pointe
 
   int index = string_find_blank_index(self + cursor);
   if (index != -1) {
-    *cursor_pointer += (size_t) index + 1;
+    *cursor_pointer = cursor + (size_t) index + 1;
     return string_substring(region, self, cursor, cursor + (size_t) index);
   }
 
-  *cursor_pointer += string_length(self + cursor);
+  *cursor_pointer = cursor + string_length(self + cursor);
   return string_copy(region, self + cursor);
 }
 

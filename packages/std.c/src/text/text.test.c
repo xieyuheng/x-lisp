@@ -81,5 +81,18 @@ int main(void) {
     assert(text_find_subtext_index(make_text("01234"), make_text("21")) == -1);
   }
 
+  {
+    text_t *text = make_text("ab");
+    text_t *longer = make_text("abc");
+    text_t *empty = make_text("");
+    assert(text_find_subtext_index(text, longer) == -1);
+    assert(text_find_subtext_index(text, empty) == 0);
+    assert(text_find_subtext_index(empty, empty) == 0);
+    assert(text_find_subtext_index(empty, text) == -1);
+    text_free(text);
+    text_free(longer);
+    text_free(empty);
+  }
+
   test_end();
 }

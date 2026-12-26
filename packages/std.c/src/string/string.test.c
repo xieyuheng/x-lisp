@@ -235,6 +235,24 @@ int main(void) {
   }
 
   {
+    const char *string = " ab cd";
+    size_t cursor = 0;
+    assert(string_equal(string_next_word(string, &cursor), "ab"));
+    assert(cursor == 4);
+    assert(string_equal(string_next_word(string, &cursor), "cd"));
+    assert(cursor == 6);
+    assert(string_next_word(string, &cursor) == NULL);
+  }
+
+  {
+    const char *string = "  abc";
+    size_t cursor = 0;
+    assert(string_equal(string_next_word(string, &cursor), "abc"));
+    assert(cursor == 5);
+    assert(string_next_word(string, &cursor) == NULL);
+  }
+
+  {
     const char *string = " abc 123 ";
     size_t cursor = 0;
     assert(string_equal(string_next_word(string, &cursor), "abc"));

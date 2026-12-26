@@ -375,10 +375,10 @@ char *string_next_word(const char *self, size_t *cursor_pointer) {
 
   int index = string_find_blank_index(self + cursor);
   if (index != -1) {
-    *cursor_pointer += index + 1;
+    *cursor_pointer = cursor + (size_t) index + 1;
     return string_substring(self, cursor, cursor + index);
   } else {
-    *cursor_pointer += string_length(self + cursor);
+    *cursor_pointer = cursor + string_length(self + cursor);
     return string_copy(self + cursor);
   }
 }

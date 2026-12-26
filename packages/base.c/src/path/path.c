@@ -43,19 +43,24 @@ static void path_assign(path_t *self, const char *string) {
   path_clear(self);
 
   const char *cursor = normalized;
+  size_t length = string_length(normalized);
 
-  if (isalpha((unsigned char) normalized[0]) &&
+  if (length >= 3 &&
+      isalpha((unsigned char) normalized[0]) &&
       normalized[1] == ':' &&
       normalized[2] == '/') {
     self->is_absolute = true;
     self->root = string_substring(self->region, normalized, 0, 2);
     cursor = normalized + 3;
-  } else if (normalized[0] == '/' && normalized[1] == '/' && normalized[2] != '/') {
+  } else if (length >= 2 &&
+             normalized[0] == '/' &&
+             normalized[1] == '/' &&
+             (length < 3 || normalized[2] != '/')) {
     self->is_absolute = true;
     size_t root_length = path_unc_root_length(normalized);
     self->root = string_substring(self->region, normalized, 0, root_length);
     cursor = normalized + root_length;
-  } else if (normalized[0] == '/') {
+  } else if (length >= 1 && normalized[0] == '/') {
     self->is_absolute = true;
     self->root = string_copy(self->region, "");
     cursor = normalized + 1;
@@ -191,14 +196,30 @@ static void path_execute(path_t *self, char *segment) {
 }
 
 static bool path_string_is_absolute_drive_or_unc(const char *string) {
-  if (isalpha((unsigned char) string[0]) &&
+  size_t length = string_length(string);
+
+  if (length >= 3 &&
+      isalpha((unsigned char) string[0]) &&
       string[1] == ':' &&
       (string[2] == '/' || string[2] == '\\')) {
     return true;
   }
 
-  return (string[0] == '/' && string[1] == '/' && string[2] != '/') ||
-         (string[0] == '\\' && string[1] == '\\' && string[2] != '\\');
+  if (length >= 2 &&
+      string[0] == '/' &&
+      string[1] == '/' &&
+      (length < 3 || string[2] != '/')) {
+    return true;
+  }
+
+  if (length >= 2 &&
+      string[0] == '\\' &&
+      string[1] == '\\' &&
+      (length < 3 || string[2] != '\\')) {
+    return true;
+  }
+
+  return false;
 }
 
 void path_join(path_t *self, const char *string) {

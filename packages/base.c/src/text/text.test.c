@@ -56,6 +56,16 @@ int main(void) {
   assert(text_find_subtext_index(make_text(region, "01234"), make_text(region, "23")) == 2);
   assert(text_find_subtext_index(make_text(region, "01234"), make_text(region, "21")) == -1);
 
+  {
+    text_t *text = make_text(region, "ab");
+    text_t *longer = make_text(region, "abc");
+    text_t *empty = make_text(region, "");
+    assert(text_find_subtext_index(text, longer) == -1);
+    assert(text_find_subtext_index(text, empty) == 0);
+    assert(text_find_subtext_index(empty, empty) == 0);
+    assert(text_find_subtext_index(empty, text) == -1);
+  }
+
   region_free(region);
   return 0;
 }
