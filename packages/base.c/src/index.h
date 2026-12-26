@@ -8,4 +8,6 @@
 #include "array/index.h"
 #include "list/index.h"
 #include "hash/index.h"
+#include "set/index.h"
+#include "record/index.h"
 #include "buffer/index.h"
