@@ -31,7 +31,8 @@ bool os_path_exists(const char *pathname);
 bool os_path_is_file(const char *pathname);
 bool os_path_is_directory(const char *pathname);
 
-// Check the path itself without following a final symbolic link.
+// Check whether the last path component is a symbolic link without
+// dereferencing it.
 bool os_path_is_symlink(const char *pathname);
 
 bool os_make_directory(const char *pathname);

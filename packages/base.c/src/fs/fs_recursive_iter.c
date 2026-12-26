@@ -76,5 +76,5 @@ char *fs_recursive_iter_next(region_t *region, fs_recursive_iter_t *self) {
     self->path,
     full_path
   );
-  return path_into_string(region, relative_path);
+  return path_copy_string(region, relative_path);
 }

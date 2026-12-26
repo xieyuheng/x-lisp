@@ -2,7 +2,7 @@
 
 path_t *make_path(region_t *region, const char *string);
 region_t *path_region(const path_t *self);
-char *path_into_string(region_t *region, const path_t *self);
+char *path_copy_string(region_t *region, const path_t *self);
 
 path_t *make_cwd_path(region_t *region);
 

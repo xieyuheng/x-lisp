@@ -5,7 +5,8 @@ bool fs_exists(const char *pathname);
 bool fs_is_file(const char *pathname);
 bool fs_is_directory(const char *pathname);
 
-// Check the path itself without following a final symbolic link.
+// Check whether the last path component is a symbolic link without
+// dereferencing it.
 bool fs_is_symlink(const char *pathname);
 
 char *fs_read(region_t *region, const char *pathname);

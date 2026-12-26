@@ -85,7 +85,7 @@ int main(void) {
     path_t *z = path_relative(region, x, y);
     path_t *w = make_path(region, "../d");
     assert(path_equal(z, w));
-    assert(string_equal(path_into_string(region, z), "../d"));
+    assert(string_equal(path_copy_string(region, z), "../d"));
   }
 
   {
