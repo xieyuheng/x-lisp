@@ -1,5 +1,10 @@
 #include "index.h"
 
+// Process-global stdout redirection stack.
+//
+// Lazily initialized on first use and intentionally kept until process exit;
+// there is no reset API. `stdout_push` and `stdout_drop` must be called in
+// balanced LIFO order. Not thread-safe.
 static array_t *stack = NULL;
 
 void stdout_push(const char *filename) {

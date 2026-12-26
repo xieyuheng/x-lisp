@@ -10,11 +10,15 @@
 char *os_getcwd(region_t *region) {
   assert(region);
 
+  region_mark_t mark = region_mark(region);
   size_t size = 256;
   for (;;) {
     char *buffer = region_alloc(region, size);
     if (getcwd(buffer, size)) return buffer;
-    if (errno != ERANGE) return NULL;
+
+    int error = errno;
+    region_rewind(region, mark);
+    if (error != ERANGE) return NULL;
     size *= 2;
   }
 }

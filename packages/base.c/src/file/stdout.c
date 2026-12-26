@@ -1,5 +1,11 @@
 #include "index.h"
 
+// Process-global stdout redirection stack.
+//
+// Lazily initialized on first use and intentionally kept until process exit;
+// there is no reset API. `stdout_push` and `stdout_drop` must be called in
+// balanced LIFO order. The region and array backing the stack are reclaimed
+// by the OS at process exit. Not thread-safe.
 static region_t *stdout_region = NULL;
 static array_t *stdout_stack = NULL;
 
