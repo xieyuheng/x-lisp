@@ -14,6 +14,10 @@ size_t buffer_capacity(const buffer_t *self);
 size_t buffer_length(const buffer_t *self);
 void buffer_seek(buffer_t *self, size_t cursor);
 void buffer_clear(buffer_t *self);
+
+// Return the current internal byte storage.
+// The returned pointer may be invalidated by subsequent buffer mutations,
+// for example when the buffer grows.
 uint8_t *buffer_raw_bytes(const buffer_t *self);
 
 buffer_t *buffer_copy(region_t *region, const buffer_t *self);

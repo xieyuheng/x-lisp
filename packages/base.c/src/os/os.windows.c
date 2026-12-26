@@ -21,7 +21,10 @@ static wchar_t *os_utf8_to_utf16(const char *string) {
   wchar_t *wide = malloc((size_t) size * sizeof(wchar_t));
   if (!wide) return NULL;
 
-  MultiByteToWideChar(code_page, flags, string, -1, wide, size);
+  if (MultiByteToWideChar(code_page, flags, string, -1, wide, size) == 0) {
+    free(wide);
+    return NULL;
+  }
   return wide;
 }
 
@@ -35,7 +38,11 @@ static char *os_utf16_to_utf8(region_t *region, const wchar_t *wide) {
   if (size <= 0) return NULL;
 
   char *string = region_alloc(region, (size_t) size);
-  WideCharToMultiByte(CP_UTF8, 0, wide, -1, string, size, NULL, NULL);
+  if (WideCharToMultiByte(
+    CP_UTF8, 0, wide, -1, string, size, NULL, NULL
+  ) == 0) {
+    return NULL;
+  }
   return string;
 }
 
