@@ -13,6 +13,10 @@ path_t *path_copy(region_t *region, const path_t *self);
 bool path_equal(const path_t *x, const path_t *y);
 
 void path_join(path_t *self, const char *string);
+
+// Replace the extension of the last segment.
+// Requires path_segment_length(self) > 0; root-only and empty paths have no
+// segment to extend.
 void path_join_extension(path_t *self, const char *extension);
 
 // Return the current path string. The returned pointer is owned by the path
@@ -23,6 +27,9 @@ void write_path(buffer_t *buffer, const path_t *self);
 size_t path_segment_length(const path_t *self);
 const char *path_top_segment(const path_t *self);
 const char *path_get_segment(const path_t *self, size_t index);
+
+// Remove and return the last segment.
+// Requires path_segment_length(self) > 0.
 char *path_pop_segment(path_t *self);
 
 // Copy `segment` into the path's region and push it onto the segment stack.
