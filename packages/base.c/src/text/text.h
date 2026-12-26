@@ -1,6 +1,5 @@
 #pragma once
 
-text_t *make_text_take(region_t *region, char *string);
 text_t *make_text(region_t *region, const char *string);
 region_t *text_region(const text_t *self);
 

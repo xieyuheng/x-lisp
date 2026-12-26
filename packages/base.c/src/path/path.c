@@ -10,10 +10,13 @@ struct path_t {
 
 static void path_update_string(path_t *self);
 static void path_push_segment_owned(path_t *self, char *segment);
-static void path_execute(path_t *self, char *segment);
+static void path_execute(path_t *self, const char *segment);
 
-static char *path_normalize_separators(path_t *self, const char *string) {
-  char *result = string_copy(self->region, string);
+static char *path_normalize_separators(region_t *region, const char *string) {
+  assert(region);
+  assert(string);
+
+  char *result = string_copy(region, string);
   for (size_t i = 0; result[i] != '\0'; i++) {
     if (result[i] == '\\') result[i] = '/';
   }
@@ -21,8 +24,8 @@ static char *path_normalize_separators(path_t *self, const char *string) {
 }
 
 static void path_clear(path_t *self) {
+  assert(self);
   array_clear(self->segment_stack);
-  self->root = string_copy(self->region, "");
   self->is_absolute = false;
 }
 
@@ -39,7 +42,11 @@ static size_t path_unc_root_length(const char *string) {
 }
 
 static void path_assign(path_t *self, const char *string) {
-  char *normalized = path_normalize_separators(self, string);
+  assert(self);
+  assert(string);
+
+  region_t *temp = make_region();
+  char *normalized = path_normalize_separators(temp, string);
   path_clear(self);
 
   const char *cursor = normalized;
@@ -78,7 +85,7 @@ static void path_assign(path_t *self, const char *string) {
     while (*end != '\0' && *end != '/') end++;
 
     char *segment = string_substring(
-      self->region,
+      temp,
       normalized,
       (size_t) (cursor - normalized),
       (size_t) (end - normalized)
@@ -88,6 +95,7 @@ static void path_assign(path_t *self, const char *string) {
   }
 
   path_update_string(self);
+  region_free(temp);
 }
 
 path_t *make_path(region_t *region, const char *string) {
@@ -173,7 +181,10 @@ static void path_update_string(path_t *self) {
   buffer_append_char(buffer, '\0');
 }
 
-static void path_execute(path_t *self, char *segment) {
+static void path_execute(path_t *self, const char *segment) {
+  assert(self);
+  assert(segment);
+
   if (string_is_empty(segment)) {
     return;
   }
@@ -185,14 +196,14 @@ static void path_execute(path_t *self, char *segment) {
   if (string_equal(segment, "..")) {
     if (array_is_empty(self->segment_stack) ||
         string_equal(array_top(self->segment_stack), "..")) {
-      array_push(self->segment_stack, segment);
+      array_push(self->segment_stack, string_copy(self->region, segment));
     } else {
       array_pop(self->segment_stack);
     }
     return;
   }
 
-  array_push(self->segment_stack, segment);
+  array_push(self->segment_stack, string_copy(self->region, segment));
 }
 
 static bool path_string_is_absolute_drive_or_unc(const char *string) {
@@ -231,7 +242,8 @@ void path_join(path_t *self, const char *string) {
     return;
   }
 
-  char *normalized = path_normalize_separators(self, string);
+  region_t *temp = make_region();
+  char *normalized = path_normalize_separators(temp, string);
   const char *cursor = normalized;
 
   while (*cursor != '\0') {
@@ -242,7 +254,7 @@ void path_join(path_t *self, const char *string) {
     while (*end != '\0' && *end != '/') end++;
 
     char *segment = string_substring(
-      self->region,
+      temp,
       normalized,
       (size_t) (cursor - normalized),
       (size_t) (end - normalized)
@@ -252,6 +264,7 @@ void path_join(path_t *self, const char *string) {
   }
 
   path_update_string(self);
+  region_free(temp);
 }
 
 void path_join_extension(path_t *self, const char *extension) {

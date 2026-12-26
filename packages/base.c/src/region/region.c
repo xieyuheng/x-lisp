@@ -135,16 +135,33 @@ region_mark_t region_mark(const region_t *self) {
   assert(self->current_chunk);
 
   return (region_mark_t) {
+    .region = self,
     .chunk = self->current_chunk,
     .offset = self->current_chunk->used,
   };
 }
 
+static bool region_has_chunk(
+  const region_t *self,
+  const region_chunk_t *chunk
+) {
+  for (const region_chunk_t *cursor = self->first_chunk;
+       cursor;
+       cursor = cursor->next) {
+    if (cursor == chunk) return true;
+  }
+  return false;
+}
+
 void region_rewind(region_t *self, region_mark_t mark) {
   assert(self);
+  assert(mark.region == self);
   assert(mark.chunk);
 
   region_chunk_t *chunk = (region_chunk_t *) mark.chunk;
+  assert(region_has_chunk(self, chunk));
+  assert(mark.offset <= chunk->used);
+
   free_chunks(chunk->next);
   chunk->next = NULL;
   chunk->used = mark.offset;

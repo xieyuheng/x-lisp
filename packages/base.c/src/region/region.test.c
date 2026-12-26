@@ -142,6 +142,16 @@ int main(void) {
   uint8_t *c1_again = region_alloc(region, 40000);
   assert(c1_again == c1);
 
+  region_clear(region);
+  region_mark_t repeated = region_mark(region);
+  uint8_t *r1 = region_alloc(region, 64);
+  region_rewind(region, repeated);
+  uint8_t *r2 = region_alloc(region, 128);
+  assert(r2 == r1);
+  region_rewind(region, repeated);
+  uint8_t *r3 = region_alloc(region, 256);
+  assert(r3 == r1);
+
   region_free(region);
   return 0;
 }

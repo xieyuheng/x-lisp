@@ -152,6 +152,22 @@ bool os_path_is_directory(const char *pathname) {
   return (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
+bool os_path_is_symlink(const char *pathname) {
+  wchar_t *wide_pathname = os_utf8_to_utf16(pathname);
+  if (!wide_pathname) return false;
+
+  WIN32_FIND_DATAW data;
+  HANDLE handle = FindFirstFileW(wide_pathname, &data);
+  free(wide_pathname);
+  if (handle == INVALID_HANDLE_VALUE) return false;
+  FindClose(handle);
+
+  if ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0) {
+    return false;
+  }
+  return data.dwReserved0 == IO_REPARSE_TAG_SYMLINK;
+}
+
 bool os_make_directory(const char *pathname) {
   wchar_t *wide_pathname = os_utf8_to_utf16(pathname);
   if (!wide_pathname) return false;

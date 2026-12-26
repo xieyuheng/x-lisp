@@ -1,5 +1,7 @@
 #pragma once
 
+// A list iterator holds pointers into the list's internal nodes.
+// Any mutation of the list invalidates existing iterators.
 struct list_iter_t {
   const list_t *list;
   const list_node_t *node;

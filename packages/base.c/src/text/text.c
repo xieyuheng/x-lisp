@@ -34,16 +34,17 @@ static char *text_build_string(text_t *self) {
   return string;
 }
 
-text_t *make_text_take(region_t *region, char *string) {
+text_t *make_text(region_t *region, const char *string) {
   assert(region);
   assert(string);
 
-  size_t length = utf8_string_length(string);
+  char *copied_string = string_copy(region, string);
+  size_t length = utf8_string_length(copied_string);
   text_t *text = allocate_text(region, length);
-  text->string = string;
+  text->string = copied_string;
 
   utf8_iter_t iter;
-  utf8_iter_init(&iter, string);
+  utf8_iter_init(&iter, copied_string);
   code_point_t code_point = utf8_iter_first(&iter);
   size_t index = 0;
   while (code_point) {
@@ -53,12 +54,6 @@ text_t *make_text_take(region_t *region, char *string) {
   }
 
   return text;
-}
-
-text_t *make_text(region_t *region, const char *string) {
-  assert(region);
-  assert(string);
-  return make_text_take(region, string_copy(region, string));
 }
 
 region_t *text_region(const text_t *self) {

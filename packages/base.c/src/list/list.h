@@ -1,6 +1,9 @@
 #pragma once
 
 // double linked list.
+//
+// Values are stored as raw pointers and are not copied; the caller owns them.
+// Mutating the list invalidates pointers into its internal node storage.
 
 list_t *make_list(region_t *region);
 region_t *list_region(const list_t *self);
@@ -24,6 +27,7 @@ struct list_node_t {
   void *value;
 };
 
+// Node pointers are internal and are invalidated by list mutations.
 const list_node_t *list_first_node(const list_t *self);
 const list_node_t *list_last_node(const list_t *self);
 
