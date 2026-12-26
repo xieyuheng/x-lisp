@@ -9,6 +9,8 @@ typedef struct region_chunk_t {
   uint8_t *data;
 } region_chunk_t;
 
+_Thread_local region_t *scratch_region = NULL;
+
 struct region_t {
   region_chunk_t *first_chunk;
   region_chunk_t *current_chunk;
