@@ -3,15 +3,15 @@
 fs_recursive_iter_t *fs_make_recursive_iter(const char *pathname) {
   assert(pathname);
 
-  region_t *self_region = make_region();
+  region_t *region = make_region();
   fs_recursive_iter_t *self = region_alloc(
-    self_region,
+    region,
     sizeof(fs_recursive_iter_t)
   );
-  self->self_region = self_region;
+  self->region = region;
   self->temp_region = make_region();
-  self->stack = make_array(self_region);
-  self->path = make_path(self_region, pathname);
+  self->stack = make_array(region);
+  self->path = make_path(region, pathname);
   array_push(self->stack, fs_make_iter(pathname));
   return self;
 }
@@ -25,9 +25,9 @@ void fs_recursive_iter_free(fs_recursive_iter_t *self) {
   }
 
   region_t *temp_region = self->temp_region;
-  region_t *self_region = self->self_region;
+  region_t *region = self->region;
   region_free(temp_region);
-  region_free(self_region);
+  region_free(region);
 }
 
 // Advance the directory stack to the next available entry name.

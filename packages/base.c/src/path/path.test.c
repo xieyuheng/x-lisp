@@ -104,6 +104,48 @@ int main(void) {
     assert(path_equal(z, w));
   }
 
+  {
+    region_t *temp_region = make_region();
+    path_t *path = make_path(region, "a");
+    char *segment = string_copy(temp_region, "b");
+    path_push_segment(path, segment);
+    region_free(temp_region);
+    assert(string_equal(path_raw_string(path), "a/b"));
+    assert(string_equal(path_get_segment(path, 1), "b"));
+  }
+
+  {
+    path_t *path = make_path(region, "a/b");
+    path_join_extension(path, ".txt");
+    assert(string_equal(path_raw_string(path), "a/b.txt"));
+  }
+
+  {
+    buffer_t *buffer = make_buffer(region);
+    path_t *from = make_path(region, "/a/b/c");
+    path_t *to = make_path(region, "/a/b/d");
+    write_path_relative_to(buffer, from, to);
+    assert(string_equal(buffer_to_string(region, buffer), "../d"));
+  }
+
+  {
+    path_t *path = make_path(region, "");
+    for (size_t i = 0; i < 100; i++) {
+      path_join(path, "abcdefgh");
+    }
+    assert(path_segment_length(path) == 100);
+    assert(string_length(path_raw_string(path)) == 100 * 8 + 99);
+
+    path_pop_segment(path);
+    assert(path_segment_length(path) == 99);
+    assert(string_length(path_raw_string(path)) == 99 * 8 + 98);
+
+    path_push_segment(path, "tail");
+    assert(path_segment_length(path) == 100);
+    assert(string_equal(path_get_segment(path, 99), "tail"));
+    assert(string_length(path_raw_string(path)) == 99 * 8 + 4 + 99);
+  }
+
   region_free(region);
   return 0;
 }

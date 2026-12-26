@@ -15,6 +15,8 @@ bool path_equal(const path_t *x, const path_t *y);
 void path_join(path_t *self, const char *string);
 void path_join_extension(path_t *self, const char *extension);
 
+// Return the current path string. The returned pointer is owned by the path
+// and may be invalidated by subsequent path mutations.
 const char *path_raw_string(const path_t *self);
 void write_path(buffer_t *buffer, const path_t *self);
 
@@ -22,7 +24,10 @@ size_t path_segment_length(const path_t *self);
 const char *path_top_segment(const path_t *self);
 const char *path_get_segment(const path_t *self, size_t index);
 char *path_pop_segment(path_t *self);
-void path_push_segment(path_t *self, char *segment);
+
+// Copy `segment` into the path's region and push it onto the segment stack.
+// The caller retains ownership of `segment`.
+void path_push_segment(path_t *self, const char *segment);
 
 path_t *path_relative(region_t *region, const path_t *from, const path_t *to);
 void write_path_relative_to(buffer_t *buffer, const path_t *from, const path_t *to);

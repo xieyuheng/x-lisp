@@ -3,12 +3,13 @@
 struct path_t {
   region_t *region;
   array_t *segment_stack;
-  char *string;
+  buffer_t *buffer;
   char *root;
   bool is_absolute;
 };
 
 static void path_update_string(path_t *self);
+static void path_push_segment_owned(path_t *self, char *segment);
 static void path_execute(path_t *self, char *segment);
 
 static char *path_normalize_separators(path_t *self, const char *string) {
@@ -91,7 +92,7 @@ path_t *make_path(region_t *region, const char *string) {
   path_t *self = region_alloc(region, sizeof(path_t));
   self->region = region;
   self->segment_stack = make_array(region);
-  self->string = string_copy(region, "");
+  self->buffer = make_buffer(region);
   self->root = string_copy(region, "");
   self->is_absolute = false;
   path_assign(self, string);
@@ -106,8 +107,7 @@ region_t *path_region(const path_t *self) {
 char *path_copy_string(region_t *region, const path_t *self) {
   assert(region);
   assert(self);
-  assert(self->string);
-  return string_copy(region, self->string);
+  return string_copy(region, path_raw_string(self));
 }
 
 path_t *make_cwd_path(region_t *region) {
@@ -140,30 +140,32 @@ bool path_equal(const path_t *x, const path_t *y) {
 }
 
 static void path_update_string(path_t *self) {
-  size_t length = array_length(self->segment_stack);
-  char *string = string_copy(self->region, "");
+  assert(self);
+
+  buffer_t *buffer = self->buffer;
+  buffer_clear(buffer);
+
+  size_t segment_count = array_length(self->segment_stack);
 
   if (path_is_absolute(self)) {
     if (self->root[0] != '\0') {
-      string = string_append(self->region, string, self->root);
-
-      if (length > 0 || string_ends_with(self->root, ":")) {
-        string = string_append(self->region, string, "/");
+      buffer_append_string(buffer, self->root);
+      if (segment_count > 0 || string_ends_with(self->root, ":")) {
+        buffer_append_char(buffer, '/');
       }
     } else {
-      string = string_append(self->region, string, "/");
+      buffer_append_char(buffer, '/');
     }
   }
 
-  for (size_t i = 0; i < length; i++) {
-    char *segment = array_get(self->segment_stack, i);
+  for (size_t i = 0; i < segment_count; i++) {
     if (i > 0) {
-      string = string_append(self->region, string, "/");
+      buffer_append_char(buffer, '/');
     }
-    string = string_append(self->region, string, segment);
+    buffer_append_string(buffer, array_get(self->segment_stack, i));
   }
 
-  self->string = string;
+  buffer_append_char(buffer, '\0');
 }
 
 static void path_execute(path_t *self, char *segment) {
@@ -237,13 +239,13 @@ void path_join_extension(path_t *self, const char *extension) {
 
   char *segment = path_pop_segment(self);
   char *new_segment = string_append(self->region, segment, extension);
-  path_push_segment(self, new_segment);
+  path_push_segment_owned(self, new_segment);
 }
 
 const char *path_raw_string(const path_t *self) {
   assert(self);
-  assert(self->string);
-  return self->string;
+  assert(self->buffer);
+  return (const char *) buffer_raw_bytes(self->buffer);
 }
 
 void write_path(buffer_t *buffer, const path_t *self) {
@@ -272,10 +274,19 @@ char *path_pop_segment(path_t *self) {
   return segment;
 }
 
-void path_push_segment(path_t *self, char *segment) {
+static void path_push_segment_owned(path_t *self, char *segment) {
   assert(self);
+  assert(segment);
+
   array_push(self->segment_stack, segment);
   path_update_string(self);
+}
+
+void path_push_segment(path_t *self, const char *segment) {
+  assert(self);
+  assert(segment);
+
+  path_push_segment_owned(self, string_copy(self->region, segment));
 }
 
 static size_t find_relative_index(const path_t *from, const path_t *to) {
@@ -350,14 +361,20 @@ void write_path_relative_to(
   const path_t *to
 ) {
   assert(buffer);
-  region_t *region = buffer_region(buffer);
+
+  region_t *region = use_scratch_region();
+  region_mark_t mark = region_mark(region);
   path_t *relative_path = path_relative(region, from, to);
   write_template(buffer, "%s", path_raw_string(relative_path));
+  region_rewind(region, mark);
 }
 
 void write_path_relative_to_cwd(buffer_t *buffer, const path_t *to) {
   assert(buffer);
-  region_t *region = buffer_region(buffer);
+
+  region_t *region = use_scratch_region();
+  region_mark_t mark = region_mark(region);
   path_t *cwd_path = make_cwd_path(region);
   write_path_relative_to(buffer, cwd_path, to);
+  region_rewind(region, mark);
 }

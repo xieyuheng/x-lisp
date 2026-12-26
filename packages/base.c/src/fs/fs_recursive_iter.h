@@ -1,8 +1,8 @@
 #pragma once
 
 struct fs_recursive_iter_t {
-  // `self` is allocated from `self_region`.
-  region_t *self_region;
+  // `self` is allocated from `region`.
+  region_t *region;
   // Per-call temporary allocations, cleared at the start of each next call.
   region_t *temp_region;
   // Stack of fs_iter_t *, one per active directory.

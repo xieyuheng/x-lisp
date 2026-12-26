@@ -1,6 +1,10 @@
 #pragma once
 
+// Allocate a buffer with uninitialized bytes.
+// Bytes skipped by buffer_put_byte are also uninitialized.
 buffer_t *make_buffer(region_t *region);
+
+// Allocate a zero-initialized buffer that stays zero-initialized when it grows.
 buffer_t *make_zero_buffer(region_t *region, size_t length);
 
 // Return the region that owns this buffer.
