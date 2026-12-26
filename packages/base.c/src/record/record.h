@@ -20,7 +20,6 @@ hash_entry_t *record_get_entry(record_t *self, const char *key);
 // - when absent, stores a region-owned copy of the key string.
 // - when present, returns false and does not retain the input key.
 bool record_insert(record_t *self, const char *key, void *value);
-void record_insert_or_fail(record_t *self, const char *key, void *value);
 
 // - insert or update value.
 // - when absent, stores a region-owned copy of the key string.

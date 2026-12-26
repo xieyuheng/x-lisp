@@ -27,6 +27,9 @@ char *string_substring(region_t *region, const char *self, size_t start, size_t 
 int string_find_char_index(const char *self, char ch);
 int string_find_last_char_index(const char *self, char ch);
 
+int string_find_blank_index(const char *self);
+int string_find_last_blank_index(const char *self);
+
 int string_find_non_blank_index(const char *self);
 int string_find_last_non_blank_index(const char *self);
 

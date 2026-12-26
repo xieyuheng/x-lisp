@@ -61,10 +61,6 @@ bool record_insert(record_t *self, const char *key, void *value) {
   return true;
 }
 
-void record_insert_or_fail(record_t *self, const char *key, void *value) {
-  assert(record_insert(self, key, value));
-}
-
 void record_put(record_t *self, const char *key, void *value) {
   assert(self);
   assert(key);
