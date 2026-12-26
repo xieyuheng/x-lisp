@@ -2,7 +2,7 @@
 
 struct fs_iter_t {
   os_dir_t *dir;
-  const char *pathname;
+  char *pathname;
 };
 
 fs_iter_t *fs_make_iter(const char *pathname);

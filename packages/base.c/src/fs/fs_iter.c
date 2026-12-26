@@ -6,10 +6,15 @@ fs_iter_t *fs_make_iter(const char *pathname) {
   os_dir_t *dir = os_dir_open(pathname);
   assert(dir != NULL);
 
+  size_t length = strlen(pathname);
+  char *stored_pathname = malloc(length + 1);
+  assert(stored_pathname);
+  memcpy(stored_pathname, pathname, length + 1);
+
   fs_iter_t *self = malloc(sizeof(fs_iter_t));
   assert(self);
   self->dir = dir;
-  self->pathname = pathname;
+  self->pathname = stored_pathname;
   return self;
 }
 
@@ -20,6 +25,8 @@ void fs_iter_free(fs_iter_t *self) {
     os_dir_close(self->dir);
     self->dir = NULL;
   }
+  free(self->pathname);
+  self->pathname = NULL;
   free(self);
 }
 

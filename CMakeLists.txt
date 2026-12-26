@@ -37,6 +37,7 @@ enable_testing()
 
 include(builders/cmake/c.cmake)
 
+add_subdirectory(packages/base.c)
 add_subdirectory(packages/std.c)
 add_subdirectory(packages/cli.c)
 add_subdirectory(packages/xvm.c)
