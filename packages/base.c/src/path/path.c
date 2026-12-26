@@ -383,19 +383,18 @@ void write_path_relative_to(
 ) {
   assert(buffer);
 
-  region_t *region = use_scratch_region();
-  region_mark_t mark = region_mark(region);
-  path_t *relative_path = path_relative(region, from, to);
+  region_t *temp = make_region();
+  path_t *relative_path = path_relative(temp, from, to);
   write_template(buffer, "%s", path_raw_string(relative_path));
-  region_rewind(region, mark);
+  region_free(temp);
 }
 
 void write_path_relative_to_cwd(buffer_t *buffer, const path_t *to) {
   assert(buffer);
 
-  region_t *region = use_scratch_region();
-  region_mark_t mark = region_mark(region);
-  path_t *cwd_path = make_cwd_path(region);
-  write_path_relative_to(buffer, cwd_path, to);
-  region_rewind(region, mark);
+  region_t *temp = make_region();
+  path_t *cwd_path = make_cwd_path(temp);
+  path_t *relative_path = path_relative(temp, cwd_path, to);
+  write_template(buffer, "%s", path_raw_string(relative_path));
+  region_free(temp);
 }

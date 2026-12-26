@@ -62,25 +62,23 @@ static void fs_ensure_directory_recur(path_t *path) {
 void fs_ensure_directory(const char *pathname) {
   assert(pathname);
 
-  region_t *region = use_scratch_region();
-  region_mark_t mark = region_mark(region);
+  region_t *region = make_region();
   path_t *path = make_path(region, pathname);
   fs_ensure_directory_recur(path);
-  region_rewind(region, mark);
+  region_free(region);
 }
 
 void fs_ensure_file(const char *pathname) {
   assert(pathname);
 
-  region_t *region = use_scratch_region();
-  region_mark_t mark = region_mark(region);
+  region_t *region = make_region();
   path_t *path = make_path(region, pathname);
   assert(path_segment_length(path) > 0);
   char *segment = path_pop_segment(path);
   fs_ensure_directory_recur(path);
   path_push_segment(path, segment);
   fs_write(path_raw_string(path), "");
-  region_rewind(region, mark);
+  region_free(region);
 }
 
 void fs_delete_file(const char *pathname) {
