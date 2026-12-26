@@ -1,12 +1,5 @@
 #include "index.h"
 
-static region_t *fs_scratch_region(void) {
-  if (!scratch_region) {
-    scratch_region = make_region();
-  }
-  return scratch_region;
-}
-
 bool fs_exists(const char *pathname) {
   return os_path_exists(pathname);
 }
@@ -65,7 +58,7 @@ static void fs_ensure_directory_recur(path_t *path) {
 void fs_ensure_directory(const char *pathname) {
   assert(pathname);
 
-  region_t *region = fs_scratch_region();
+  region_t *region = use_scratch_region();
   region_mark_t mark = region_mark(region);
   path_t *path = make_path(region, pathname);
   fs_ensure_directory_recur(path);
@@ -75,7 +68,7 @@ void fs_ensure_directory(const char *pathname) {
 void fs_ensure_file(const char *pathname) {
   assert(pathname);
 
-  region_t *region = fs_scratch_region();
+  region_t *region = use_scratch_region();
   region_mark_t mark = region_mark(region);
   path_t *path = make_path(region, pathname);
   assert(path_segment_length(path) > 0);

@@ -9,12 +9,12 @@ typedef struct region_chunk_t {
   uint8_t *data;
 } region_chunk_t;
 
-_Thread_local region_t *scratch_region = NULL;
-
 struct region_t {
   region_chunk_t *first_chunk;
   region_chunk_t *current_chunk;
 };
+
+static _Thread_local region_t *scratch_region = NULL;
 
 static region_chunk_t *make_chunk(size_t capacity) {
   assert(capacity > 0);
@@ -58,6 +58,13 @@ region_t *make_region(void) {
   self->first_chunk = chunk;
   self->current_chunk = chunk;
   return self;
+}
+
+region_t *use_scratch_region(void) {
+  if (!scratch_region) {
+    scratch_region = make_region();
+  }
+  return scratch_region;
 }
 
 void region_free(region_t *self) {

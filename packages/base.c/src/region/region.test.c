@@ -142,6 +142,20 @@ int main(void) {
   uint8_t *c1_again = region_alloc(region, 40000);
   assert(c1_again == c1);
 
+  {
+    region_t *scratch = use_scratch_region();
+    assert(scratch);
+    assert(use_scratch_region() == scratch);
+
+    region_mark_t mark = region_mark(scratch);
+    uint8_t *p = region_alloc(scratch, 128);
+    p[0] = 1;
+    region_rewind(scratch, mark);
+    uint8_t *p_again = region_alloc(scratch, 128);
+    assert(p_again == p);
+    region_rewind(scratch, mark);
+  }
+
   region_free(region);
   return 0;
 }
