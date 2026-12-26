@@ -22,6 +22,11 @@ struct region_mark_t {
 
 // Return the thread-local reusable scratch region, creating it on first use.
 // Use with region_mark/region_rewind.
+//
+// Beware of self-aliasing: the region that owns an input or output object may
+// itself be this scratch region. Never rewind past allocations that belong to
+// such an object; either avoid the scratch region or redistribute the
+// allocations before rewinding.
 region_t *use_scratch_region(void);
 
 region_mark_t region_mark(const region_t *self);
