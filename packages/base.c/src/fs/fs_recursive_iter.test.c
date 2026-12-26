@@ -1,5 +1,9 @@
 #include "index.h"
 
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
 int main(void) {
   region_t *region = make_region();
 
@@ -61,6 +65,57 @@ int main(void) {
     fs_delete_file("fs-recursive-iter-tmp/a.txt");
     fs_delete_directory("fs-recursive-iter-tmp");
   }
+
+#ifndef _WIN32
+  {
+    fs_ensure_file("fs-recursive-iter-link-tmp/real/inside.txt");
+    assert(symlink("real", "fs-recursive-iter-link-tmp/link") == 0);
+
+    assert(fs_is_symlink("fs-recursive-iter-link-tmp/link"));
+    assert(fs_is_directory("fs-recursive-iter-link-tmp/link"));
+    assert(!fs_is_symlink("fs-recursive-iter-link-tmp/real"));
+
+    region_mark_t mark = region_mark(region);
+    fs_recursive_iter_t *iter = fs_make_recursive_iter(
+      "fs-recursive-iter-link-tmp"
+    );
+
+    bool saw_real = false;
+    bool saw_inside = false;
+    bool saw_link = false;
+    size_t count = 0;
+
+    char *name = fs_recursive_iter_next(region, iter);
+    while (name) {
+      if (string_equal(name, "real")) {
+        saw_real = true;
+      } else if (string_equal(name, "real/inside.txt")) {
+        saw_inside = true;
+      } else if (string_equal(name, "link")) {
+        saw_link = true;
+      } else {
+        assert(false);
+      }
+
+      count++;
+      region_rewind(region, mark);
+      name = fs_recursive_iter_next(region, iter);
+    }
+
+    assert(count == 3);
+    assert(saw_real);
+    assert(saw_inside);
+    assert(saw_link);
+
+    fs_recursive_iter_free(iter);
+    region_rewind(region, mark);
+
+    fs_delete_file("fs-recursive-iter-link-tmp/real/inside.txt");
+    fs_delete("fs-recursive-iter-link-tmp/link");
+    fs_delete_directory("fs-recursive-iter-link-tmp/real");
+    fs_delete_directory("fs-recursive-iter-link-tmp");
+  }
+#endif
 
   region_free(region);
   return 0;

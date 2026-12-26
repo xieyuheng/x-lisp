@@ -66,7 +66,8 @@ char *fs_recursive_iter_next(region_t *region, fs_recursive_iter_t *self) {
   path_join(full_path, name);
 
   const char *full_path_string = path_raw_string(full_path);
-  if (fs_is_directory(full_path_string)) {
+  if (fs_is_directory(full_path_string) &&
+      !fs_is_symlink(full_path_string)) {
     array_push(self->stack, fs_make_iter(full_path_string));
   }
 

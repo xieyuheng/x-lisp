@@ -12,6 +12,10 @@ bool fs_is_directory(const char *pathname) {
   return os_path_is_directory(pathname);
 }
 
+bool fs_is_symlink(const char *pathname) {
+  return os_path_is_symlink(pathname);
+}
+
 char *fs_read(region_t *region, const char *pathname) {
   assert(region);
   assert(pathname);

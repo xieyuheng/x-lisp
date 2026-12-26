@@ -81,6 +81,14 @@ bool os_path_is_directory(const char *pathname) {
   return S_ISDIR(st.st_mode);
 }
 
+bool os_path_is_symlink(const char *pathname) {
+  assert(pathname);
+
+  struct stat st;
+  if (lstat(pathname, &st) != 0) return false;
+  return S_ISLNK(st.st_mode);
+}
+
 bool os_make_directory(const char *pathname) {
   return mkdir(pathname, 0777) == 0;
 }

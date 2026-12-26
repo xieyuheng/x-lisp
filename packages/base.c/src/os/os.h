@@ -26,9 +26,13 @@ int os_close(int fd);
 
 // - filesystem
 
+// These follow symbolic links.
 bool os_path_exists(const char *pathname);
 bool os_path_is_file(const char *pathname);
 bool os_path_is_directory(const char *pathname);
+
+// Check the path itself without following a final symbolic link.
+bool os_path_is_symlink(const char *pathname);
 
 bool os_make_directory(const char *pathname);
 bool os_delete_file(const char *pathname);
