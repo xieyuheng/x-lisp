@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_symbol(lexer_t *lexer) {
   (void) lexer;

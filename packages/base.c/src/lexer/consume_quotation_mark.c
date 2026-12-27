@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_quotation_mark(lexer_t *lexer) {
   return lexer_char_is_quotation_mark(lexer, lexer_next_char(lexer));

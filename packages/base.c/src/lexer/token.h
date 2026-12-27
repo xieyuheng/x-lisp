@@ -1,26 +1,13 @@
 #pragma once
 
-typedef enum {
-  SYMBOL_TOKEN,
-  STRING_TOKEN,
-  INT_TOKEN,
-  FLOAT_TOKEN,
-  BRACKET_START_TOKEN,
-  BRACKET_END_TOKEN,
-  QUOTATION_MARK_TOKEN,
-  LINE_COMMENT_TOKEN,
-} token_kind_t;
+bool token_is_symbol(const token_t *self);
+bool token_is_string(const token_t *self);
+bool token_is_int(const token_t *self);
+bool token_is_float(const token_t *self);
+bool token_is_bracket_start(const token_t *self);
+bool token_is_bracket_end(const token_t *self);
+bool token_is_quotation_mark(const token_t *self);
+bool token_is_line_comment(const token_t *self);
 
-struct token_t {
-  token_kind_t kind;
-  // Allocated from the output region passed to lexer_consume/lexer_lex.
-  char *content;
-  struct span_t span;
-};
-
-token_t *make_token(
-  region_t *region,
-  token_kind_t kind,
-  char *content,
-  struct span_t span
-);
+const char *token_content(const token_t *self);
+struct span_t token_span(const token_t *self);

@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_string(lexer_t *lexer) {
   return lexer_next_char(lexer) == '"';

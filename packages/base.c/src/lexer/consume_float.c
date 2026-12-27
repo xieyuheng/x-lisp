@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_float(lexer_t *lexer) {
   char *word = lexer_next_word_string(lexer->region, lexer);

@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_line_comment(lexer_t *lexer) {
   if (!lexer->line_comment_introducer) return false;

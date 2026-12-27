@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_bracket_end(lexer_t *lexer) {
   return lexer_char_is_bracket_end(lexer, lexer_next_char(lexer));

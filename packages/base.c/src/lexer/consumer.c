@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 struct consumer_t consumers[] = {
   // The order matters.
@@ -8,42 +9,42 @@ struct consumer_t consumers[] = {
     .consume = consume_space,
   },
   {
-    .kind = QUOTATION_MARK_TOKEN,
+    .kind = TOKEN_KIND_QUOTATION_MARK,
     .can_consume = can_consume_quotation_mark,
     .consume = consume_quotation_mark,
   },
   {
-    .kind = BRACKET_START_TOKEN,
+    .kind = TOKEN_KIND_BRACKET_START,
     .can_consume = can_consume_bracket_start,
     .consume = consume_bracket_start,
   },
   {
-    .kind = BRACKET_END_TOKEN,
+    .kind = TOKEN_KIND_BRACKET_END,
     .can_consume = can_consume_bracket_end,
     .consume = consume_bracket_end,
   },
   {
-    .kind = LINE_COMMENT_TOKEN,
+    .kind = TOKEN_KIND_LINE_COMMENT,
     .can_consume = can_consume_line_comment,
     .consume = consume_line_comment,
   },
   {
-    .kind = STRING_TOKEN,
+    .kind = TOKEN_KIND_STRING,
     .can_consume = can_consume_string,
     .consume = consume_string,
   },
   {
-    .kind = INT_TOKEN,
+    .kind = TOKEN_KIND_INT,
     .can_consume = can_consume_int,
     .consume = consume_int,
   },
   {
-    .kind = FLOAT_TOKEN,
+    .kind = TOKEN_KIND_FLOAT,
     .can_consume = can_consume_float,
     .consume = consume_float,
   },
   {
-    .kind = SYMBOL_TOKEN,
+    .kind = TOKEN_KIND_SYMBOL,
     .can_consume = can_consume_symbol,
     .consume = consume_symbol,
   },

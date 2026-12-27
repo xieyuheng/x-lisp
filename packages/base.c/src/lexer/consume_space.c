@@ -1,4 +1,5 @@
 #include "index.h"
+#include "internal.h"
 
 bool can_consume_space(lexer_t *lexer) {
   return char_is_blank(lexer_next_char(lexer));

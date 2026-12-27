@@ -1,6 +1,12 @@
 #include "index.h"
+#include "internal.h"
 
-lexer_t *make_lexer(region_t *region, const char *string) {
+lexer_t *make_lexer(
+  region_t *region,
+  const char *string,
+  const char *line_comment_introducer,
+  struct position_t origin
+) {
   assert(region);
   assert(string);
 
@@ -9,13 +15,14 @@ lexer_t *make_lexer(region_t *region, const char *string) {
   self->string = string;
   self->length = string_length(string);
   self->cursor = 0;
-  self->position = (struct position_t) {
-    .index = 0,
-    .row = 0,
-    .column = 0,
-  };
-  self->line_comment_introducer = NULL;
+  self->position = origin;
+  self->line_comment_introducer = line_comment_introducer;
   return self;
+}
+
+struct position_t lexer_position(const lexer_t *self) {
+  assert(self);
+  return self->position;
 }
 
 char lexer_next_char(const lexer_t *self) {
@@ -71,10 +78,7 @@ void lexer_forward(lexer_t *self, size_t count) {
   }
 }
 
-token_t *lexer_consume(region_t *region, lexer_t *self) {
-  assert(region);
-  assert(self);
-
+static token_t *lexer_consume_once(region_t *region, lexer_t *self) {
   for (size_t i = 0; i < consumer_count(); i++) {
     struct consumer_t consumer = consumers[i];
     if (consumer.can_consume(self)) {
@@ -94,16 +98,27 @@ token_t *lexer_consume(region_t *region, lexer_t *self) {
   exit(1);
 }
 
+token_t *lexer_next_token(region_t *region, lexer_t *self) {
+  assert(region);
+  assert(self);
+
+  while (!lexer_is_finished(self)) {
+    token_t *token = lexer_consume_once(region, self);
+    if (token) return token;
+  }
+
+  return NULL;
+}
+
 list_t *lexer_lex(region_t *region, lexer_t *self) {
   assert(region);
   assert(self);
 
   list_t *tokens = make_list(region);
-  while (!lexer_is_finished(self)) {
-    token_t *token = lexer_consume(region, self);
-    if (token) {
-      list_push(tokens, token);
-    }
+  token_t *token = lexer_next_token(region, self);
+  while (token) {
+    list_push(tokens, token);
+    token = lexer_next_token(region, self);
   }
 
   return tokens;
@@ -117,7 +132,7 @@ bool lexer_char_is_mark(const lexer_t *self, char c) {
 
 bool lexer_char_is_quotation_mark(const lexer_t *self, char c) {
   (void) self;
-  return c == '\'' || c == '`' || c == ',';
+  return (c == '\'') || (c == '`') || (c == ',');
 }
 
 bool lexer_char_is_bracket_start(const lexer_t *self, char c) {
