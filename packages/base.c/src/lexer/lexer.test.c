@@ -32,7 +32,7 @@ int main(void) {
     assert(list_length(tokens) == 1);
 
     const token_t *token = list_first(tokens);
-    assert(token_is_symbol(token));
+    assert(is_symbol_token(token));
     assert(string_equal(token_content(token), "abc"));
     struct span_t span = token_span(token);
     assert(span.start.index == 0);
@@ -49,13 +49,13 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_bracket_start(token));
+      assert(is_bracket_start_token(token));
       assert(string_equal(token_content(token), "("));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_bracket_end(token));
+      assert(is_bracket_end_token(token));
       assert(string_equal(token_content(token), ")"));
     }
   }
@@ -66,19 +66,19 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "a"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "b"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "c"));
     }
   }
@@ -89,19 +89,19 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_bracket_start(token));
+      assert(is_bracket_start_token(token));
       assert(string_equal(token_content(token), "("));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "a"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_bracket_end(token));
+      assert(is_bracket_end_token(token));
       assert(string_equal(token_content(token), ")"));
     }
   }
@@ -112,13 +112,13 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), ":"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "#"));
     }
   }
@@ -129,19 +129,19 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_int(token));
+      assert(is_int_token(token));
       assert(string_equal(token_content(token), "1"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_int(token));
+      assert(is_int_token(token));
       assert(string_equal(token_content(token), "0"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_int(token));
+      assert(is_int_token(token));
       assert(string_equal(token_content(token), "-1"));
     }
   }
@@ -152,19 +152,19 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_float(token));
+      assert(is_float_token(token));
       assert(string_equal(token_content(token), "1.0"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_float(token));
+      assert(is_float_token(token));
       assert(string_equal(token_content(token), "0.0"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_float(token));
+      assert(is_float_token(token));
       assert(string_equal(token_content(token), "-1.0"));
     }
   }
@@ -175,19 +175,19 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_string(token));
+      assert(is_string_token(token));
       assert(string_equal(token_content(token), "a"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_string(token));
+      assert(is_string_token(token));
       assert(string_equal(token_content(token), "b"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_string(token));
+      assert(is_string_token(token));
       assert(string_equal(token_content(token), "\n"));
     }
   }
@@ -198,25 +198,25 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "a"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "b"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_line_comment(token));
+      assert(is_line_comment_token(token));
       assert(string_equal(token_content(token), "// comment"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "c"));
     }
   }
@@ -228,25 +228,25 @@ int main(void) {
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "a"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "b"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_line_comment(token));
+      assert(is_line_comment_token(token));
       assert(string_equal(token_content(token), "//comment"));
     }
 
     {
       token_t *token = list_pop_front(tokens);
-      assert(token_is_symbol(token));
+      assert(is_symbol_token(token));
       assert(string_equal(token_content(token), "c"));
     }
   }
@@ -261,7 +261,7 @@ int main(void) {
     assert(lexer_position(lexer).column == 3);
 
     token_t *token = lexer_next_token(region, lexer);
-    assert(token_is_symbol(token));
+    assert(is_symbol_token(token));
     assert(string_equal(token_content(token), "ab"));
 
     struct span_t span = token_span(token);
