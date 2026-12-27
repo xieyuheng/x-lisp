@@ -117,7 +117,7 @@ region_t *path_region(const path_t *self) {
   return self->region;
 }
 
-char *path_copy_string(region_t *region, const path_t *self) {
+char *path_to_string(region_t *region, const path_t *self) {
   assert(region);
   assert(self);
   return string_copy(region, path_raw_string(self));
