@@ -7,6 +7,10 @@
 // - JSON 不支持注释；空输入或尾随 token 都是错误。
 json_t *parse_json(region_t *region, const char *source);
 
+// 向 `buffer` 写入一个完整 JSON 值。
+// 不分配 region 内存；字符串转义规则与 JSON 子集一致。
+void write_json(buffer_t *buffer, const json_t *self);
+
 // 构造函数：创建 JSON 值，内存归 `region` 所有。
 json_t *make_null_json(region_t *region);
 json_t *make_bool_json(region_t *region, bool value);

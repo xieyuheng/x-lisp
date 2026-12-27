@@ -4,6 +4,12 @@ static json_t *parse(region_t *region, const char *source) {
   return parse_json(region, source);
 }
 
+static char *write_to_string(region_t *region, const json_t *json) {
+  buffer_t *buffer = make_buffer(region);
+  write_json(buffer, json);
+  return buffer_to_string(region, buffer);
+}
+
 int main(void) {
   region_t *region = make_region();
 
@@ -176,6 +182,81 @@ int main(void) {
 
     assert(is_object_json(json));
     assert(number_json_value(object_json_get(json, "x")) == 42.0);
+  }
+
+  {
+    assert(string_equal(write_to_string(region, parse(region, "null")), "null"));
+    assert(string_equal(write_to_string(region, parse(region, "true")), "true"));
+    assert(string_equal(write_to_string(region, parse(region, "false")), "false"));
+    assert(string_equal(write_to_string(region, parse(region, "42")), "42"));
+    assert(string_equal(write_to_string(region, parse(region, "3.14")), "3.1400000000000001"));
+  }
+
+  {
+    assert(string_equal(
+      write_to_string(region, make_string_json(region, "hello")),
+      "\"hello\""
+    ));
+    assert(string_equal(
+      write_to_string(region, make_string_json(region, "a\"b")),
+      "\"a\\\"b\""
+    ));
+    assert(string_equal(
+      write_to_string(region, make_string_json(region, "a\\b")),
+      "\"a\\\\b\""
+    ));
+    assert(string_equal(
+      write_to_string(region, make_string_json(region, "a\nb\tc")),
+      "\"a\\nb\\tc\""
+    ));
+    assert(string_equal(
+      write_to_string(region, make_string_json(region, "\b\f\r")),
+      "\"\\b\\f\\r\""
+    ));
+  }
+
+  {
+    assert(string_equal(
+      write_to_string(region, parse(region, "[1, 2, 3]")),
+      "[1, 2, 3]"
+    ));
+    assert(string_equal(
+      write_to_string(region, parse(region, "{\"x\": 1, \"y\": 2}")),
+      "{\"x\": 1, \"y\": 2}"
+    ));
+    assert(string_equal(
+      write_to_string(region, parse(region, "[[1], [2, 3]]")),
+      "[[1], [2, 3]]"
+    ));
+  }
+
+  {
+    json_t *object = make_object_json(region);
+    object_json_put(object, "name", make_string_json(region, "json"));
+    object_json_put(object, "ok", make_bool_json(region, true));
+    object_json_put(object, "empty", make_null_json(region));
+
+    json_t *array = make_array_json(region);
+    array_json_push(array, make_number_json(region, 1));
+    array_json_push(array, make_string_json(region, "two"));
+    object_json_put(object, "items", array);
+
+    char *text = write_to_string(region, object);
+    assert(string_equal(
+      text,
+      "{\"name\": \"json\", \"ok\": true, \"empty\": null, "
+      "\"items\": [1, \"two\"]}"
+    ));
+
+    json_t *parsed = parse(region, text);
+    assert(is_object_json(parsed));
+    assert(string_equal(
+      string_json_content(object_json_get(parsed, "name")),
+      "json"
+    ));
+    assert(bool_json_value(object_json_get(parsed, "ok")) == true);
+    assert(is_null_json(object_json_get(parsed, "empty")));
+    assert(array_json_length(object_json_get(parsed, "items")) == 2);
   }
 
   region_free(region);

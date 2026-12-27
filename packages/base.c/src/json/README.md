@@ -129,6 +129,26 @@ JSON 语法错误会向 `stderr` 输出诊断并 `exit(1)`，包括：
 - 非法 symbol；
 - 意外结束。
 
+# 输出
+
+公开的输出 API 只有：
+
+```c
+void write_json(buffer_t *buffer, const json_t *self);
+```
+
+它把完整 JSON 值写入调用方提供的 buffer，不分配 region 内存。
+
+内部实现会处理：
+
+- `null` / `true` / `false`；
+- number：使用 `%.17g` 输出，`nan` / `inf` 视为错误；
+- string：双引号包裹并转义 `"`、`\`、`\b`、`\f`、`\n`、`\r`、`\t`；
+- array：`[1, 2, 3]`；
+- object：按插入顺序输出，格式为 `{"x": 1, "y": 2}`。
+
+字符串内容转义和完整字符串字面量写入都是 JSON 模块内部实现细节，不单独公开。
+
 # 生命周期
 
 - `parse_json` 的输出 region 拥有根节点、全部子节点、字符串、array 元素数组和 object 内部数据。

@@ -398,3 +398,110 @@ const char *object_json_key_at(const json_t *self, size_t index) {
 const json_t *object_json_value_at(const json_t *self, size_t index) {
   return (const json_t *) object_json_entry_at(self, index)->value;
 }
+
+static void write_json_escaped_content(
+  buffer_t *buffer,
+  const char *content
+) {
+  assert(buffer);
+  assert(content);
+
+  for (const char *cursor = content; *cursor; cursor++) {
+    switch (*cursor) {
+    case '"': write_string(buffer, "\\\""); break;
+    case '\\': write_string(buffer, "\\\\"); break;
+    case '\b': write_string(buffer, "\\b"); break;
+    case '\f': write_string(buffer, "\\f"); break;
+    case '\n': write_string(buffer, "\\n"); break;
+    case '\r': write_string(buffer, "\\r"); break;
+    case '\t': write_string(buffer, "\\t"); break;
+    default: write_char(buffer, *cursor); break;
+    }
+  }
+}
+
+static void write_json_string(buffer_t *buffer, const char *content) {
+  assert(buffer);
+  assert(content);
+
+  write_string(buffer, "\"");
+  write_json_escaped_content(buffer, content);
+  write_string(buffer, "\"");
+}
+
+static void write_json_number(buffer_t *buffer, double value) {
+  assert(buffer);
+
+  char string[64];
+  int length = snprintf(string, sizeof string, "%.17g", value);
+  assert(length > 0);
+  assert((size_t) length < sizeof string);
+
+  if (!json_number_is_valid(string)) {
+    json_parse_error("invalid JSON number");
+  }
+
+  write_string(buffer, string);
+}
+
+static void write_json_array(buffer_t *buffer, const json_t *self) {
+  write_string(buffer, "[");
+
+  size_t length = array_length(self->as.array);
+  for (size_t i = 0; i < length; i++) {
+    if (i > 0) write_string(buffer, ", ");
+    write_json(buffer, array_get(self->as.array, i));
+  }
+
+  write_string(buffer, "]");
+}
+
+static void write_json_object(buffer_t *buffer, const json_t *self) {
+  write_string(buffer, "{");
+
+  record_iter_t iter;
+  record_iter_init(&iter, self->as.object);
+
+  const hash_entry_t *entry = record_iter_next_entry(&iter);
+  bool first = true;
+  while (entry) {
+    if (!first) write_string(buffer, ", ");
+    first = false;
+
+    write_json_string(buffer, (const char *) entry->key);
+    write_string(buffer, ": ");
+    write_json(buffer, (const json_t *) entry->value);
+
+    entry = record_iter_next_entry(&iter);
+  }
+
+  write_string(buffer, "}");
+}
+
+void write_json(buffer_t *buffer, const json_t *self) {
+  assert(buffer);
+  assert(self);
+
+  switch (self->kind) {
+  case NULL_JSON_KIND:
+    write_string(buffer, "null");
+    return;
+  case BOOL_JSON_KIND:
+    write_string(buffer, self->as.bool_value ? "true" : "false");
+    return;
+  case NUMBER_JSON_KIND:
+    write_json_number(buffer, self->as.number_value);
+    return;
+  case STRING_JSON_KIND:
+    write_json_string(buffer, self->as.string_content);
+    return;
+  case ARRAY_JSON_KIND:
+    write_json_array(buffer, self);
+    return;
+  case OBJECT_JSON_KIND:
+    write_json_object(buffer, self);
+    return;
+  }
+
+  json_parse_error("unknown JSON kind");
+}
