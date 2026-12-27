@@ -1,6 +1,8 @@
-# sexp
+---
+title: sexp
+---
 
-位于 [base.c] 的 located s-expression ADT 与解析器。
+带源码位置的 s-expression ADT 与解析器。
 
 - `sexp_t` 表示单个带源码位置的 s-expression。
 - `sexp_document_t` 表示一次解析得到的全部顶层 form。
