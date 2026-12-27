@@ -2,30 +2,59 @@
 title: region
 ---
 
-「区域式内存管理」（region-based memory management）：
+所谓「基于区域的内存分配」（region-based memory allocation），
+也可以理解为「如何在 C 中不使用 malloc 的情况下编程」。
 
-- 每个区域代表一个「生命周期」（lifetime）。
-- 所有对象从 `region` 分配，没有逐对象的 `free`。
-- 对象一直有效，直到 `region_clear`、`region_rewind` 回退到它之前，或 `region_free`。
-- region 内的旧分配不会因为后续分配而移动，因此已有指针保持有效。
+想法极为简单，
+就是给每个需要分配内存的函数，
+都带一个 region 参数，
+需要分配内存时，
+就分配到这个 region 中。
+
+这等价于对「用函数调用栈来分配内存」的推广，
+每个 region 都是一个更灵活的栈。
+
+# 显式的声明周期
+
+在使用 `malloc` 时，
+所构造的数据的「声明周期」（lifetime）隐藏在代码逻辑中，
+需要手动逐个释放内存。
+
+「基于区域的内存分配」可以理解为将所构造的数据的「生命周期」分组，
+一个「区域」就代表一个运行时显式表示的「生命周期」。
+
+释放内存的颗粒度从「逐个数据释放」，
+改为依照「生命周期」释放。
 
 # API
 
 ```c
 region_t *make_region(void);
 void region_free(region_t *self);
-void region_clear(region_t *self);
 
 void *region_alloc(region_t *self, size_t size);
 void *region_alloc_zeroed(region_t *self, size_t size);
 void *region_alloc_aligned(region_t *self, size_t size, size_t alignment);
 void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment);
 
+void region_clear(region_t *self);
+
 region_mark_t region_mark(const region_t *self);
 void region_rewind(region_t *self, region_mark_t mark);
 ```
 
 `region_alloc*` 返回的指针至少满足 `_Alignof(max_align_t)` 对齐（与 `malloc` 一致）。
+
+# 生命周期规则
+
+- **对象没有独立生命周期**：对象由 region 统一拥有，只能通过 `region_clear` 或 `region_free` 整体回收。
+- **region_free 后全部失效**：所有从该 region 分配的指针都不能再使用。
+- **region_clear 后全部失效**：所有对象失效，但 region 本身可继续使用。
+- **mark 属于创建它的 region**：不能把 mark 用于其他 region。
+- **mark 必须按 LIFO 使用**：先 mark 的后 rewind；更早 mark 的 rewind 会使更新的 mark 失效。
+- **允许重复 rewind 同一 mark**：只要该 mark 仍然有效。
+- **region_clear 会使旧 mark 失效**。
+- **容器扩容不回收旧 buffer**：`array`、`buffer`、`hash` 等扩容产生的旧分配会保留到 region 重置。
 
 # 典型使用方式
 
@@ -88,14 +117,3 @@ result_t *build_result(region_t *output_region, const char *input) {
 region_clear(region);
 // region 回到初始状态，可再次使用
 ```
-
-# 生命周期规则
-
-- **对象没有独立生命周期**：对象由 region 统一拥有，只能通过 `region_clear` 或 `region_free` 整体回收。
-- **region_free 后全部失效**：所有从该 region 分配的指针都不能再使用。
-- **region_clear 后全部失效**：所有对象失效，但 region 本身可继续使用。
-- **mark 属于创建它的 region**：不能把 mark 用于其他 region。
-- **mark 必须按 LIFO 使用**：先 mark 的后 rewind；更早 mark 的 rewind 会使更新的 mark 失效。
-- **允许重复 rewind 同一 mark**：只要该 mark 仍然有效。
-- **region_clear 会使旧 mark 失效**。
-- **容器扩容不回收旧 buffer**：`array`、`buffer`、`hash` 等扩容产生的旧分配会保留到 region 重置。

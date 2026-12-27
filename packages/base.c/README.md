@@ -6,7 +6,7 @@
 
 | 模块 | 职责 |
 | --- | --- |
-| [region](src/region/README.md) | 区域式内存管理 |
+| [region](src/region/README.md) | 基于区域的内存分配 |
 | `control` | `unreachable` 等控制辅助 |
 | `memory` | 内存清零、复制与字节序辅助 |
 | `char` | ASCII 字符判定与十六进制转换 |
