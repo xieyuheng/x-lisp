@@ -16,7 +16,7 @@
 | `hash` | 保持插入顺序的哈希表 |
 | `set` | 哈希集合 |
 | `record` | 以字符串为 key 的 record |
-| `buffer` | 可增长字节缓冲区及格式化写入 |
+| [buffer](src/buffer/README.md) | 可增长字节缓冲区及格式化写入 |
 | `int` | 整数比较、对齐与字符串转换 |
 | `utf8` | UTF-8 编解码、迭代与显示宽度 |
 | `text` | 解码后的 UTF-8 文本 |
