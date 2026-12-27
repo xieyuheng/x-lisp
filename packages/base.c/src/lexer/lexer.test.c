@@ -2,8 +2,7 @@
 
 static list_t *test_lex(region_t *region, const char *string) {
   region_t *lexer_region = make_region();
-  struct position_t origin = { .index = 0, .row = 0, .column = 0 };
-  lexer_t *lexer = make_lexer(lexer_region, string, "//", origin);
+  lexer_t *lexer = make_lexer(lexer_region, string, "//", zero_position());
   list_t *tokens = lexer_lex(region, lexer);
   region_free(lexer_region);
   return tokens;

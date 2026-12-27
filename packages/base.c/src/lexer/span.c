@@ -1,5 +1,13 @@
 #include "index.h"
 
+struct position_t zero_position(void) {
+  return (struct position_t) {
+    .index = 0,
+    .row = 0,
+    .column = 0,
+  };
+}
+
 struct position_t position_forward_char(struct position_t position, char c) {
   position.index++;
 

@@ -6,6 +6,7 @@ struct position_t {
   size_t column;
 };
 
+struct position_t zero_position(void);
 struct position_t position_forward_char(struct position_t position, char c);
 
 struct span_t {
