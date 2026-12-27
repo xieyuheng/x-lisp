@@ -29,7 +29,7 @@ void write_uint(buffer_t *buffer, uint64_t n) {
 }
 
 void write_char(buffer_t *self, char c) {
-  buffer_put_byte(self, buffer_length(self), c);
+  buffer_append_byte(self, (uint8_t) c);
 }
 
 void write_newline(buffer_t *self) {
@@ -37,13 +37,23 @@ void write_newline(buffer_t *self) {
 }
 
 void write_string(buffer_t *self, const char *string) {
-  for (size_t i = 0; i < string_length(string); i++) {
-    write_char(self, string[i]);
-  }
+  buffer_append_bytes(
+    self,
+    (const uint8_t *) string,
+    strlen(string)
+  );
 }
 
-void write_substring(buffer_t *self, const char *string, size_t start, size_t end) {
-  for (size_t i = start; i < end; i++) {
-    write_char(self, string[i]);
-  }
+void write_substring(
+  buffer_t *self,
+  const char *string,
+  size_t start,
+  size_t end
+) {
+  assert(start <= end);
+  buffer_append_bytes(
+    self,
+    (const uint8_t *) string + start,
+    end - start
+  );
 }

@@ -160,30 +160,6 @@ void buffer_append_bytes(buffer_t *self, const uint8_t *bytes, size_t count) {
   }
 }
 
-void buffer_append_char(buffer_t *self, char c) {
-  buffer_append_byte(self, (uint8_t) c);
-}
-
-void buffer_append_string(buffer_t *self, const char *string) {
-  assert(self);
-  assert(string);
-
-  size_t length = strlen(string);
-  for (size_t i = 0; i < length; i++) {
-    buffer_append_char(self, string[i]);
-  }
-}
-
-void buffer_append_substring(buffer_t *self, const char *string, size_t start, size_t end) {
-  assert(self);
-  assert(string);
-  assert(start <= end);
-
-  for (size_t i = start; i < end; i++) {
-    buffer_append_char(self, string[i]);
-  }
-}
-
 char *buffer_to_string(region_t *region, const buffer_t *self) {
   assert(region);
   assert(self);

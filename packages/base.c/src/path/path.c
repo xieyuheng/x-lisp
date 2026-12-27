@@ -162,23 +162,23 @@ static void path_update_string(path_t *self) {
 
   if (path_is_absolute(self)) {
     if (self->root[0] != '\0') {
-      buffer_append_string(buffer, self->root);
+      write_string(buffer, self->root);
       if (segment_count > 0 || string_ends_with(self->root, ":")) {
-        buffer_append_char(buffer, '/');
+        write_char(buffer, '/');
       }
     } else {
-      buffer_append_char(buffer, '/');
+      write_char(buffer, '/');
     }
   }
 
   for (size_t i = 0; i < segment_count; i++) {
     if (i > 0) {
-      buffer_append_char(buffer, '/');
+      write_char(buffer, '/');
     }
-    buffer_append_string(buffer, array_get(self->segment_stack, i));
+    write_string(buffer, array_get(self->segment_stack, i));
   }
 
-  buffer_append_char(buffer, '\0');
+  write_char(buffer, '\0');
 }
 
 static void path_execute(path_t *self, const char *segment) {

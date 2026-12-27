@@ -34,7 +34,7 @@ int main(void) {
 
   {
     buffer_t *buffer = make_buffer(region);
-    buffer_append_string(buffer, "abc");
+    write_string(buffer, "abc");
 
     buffer_t *copy = buffer_copy(copy_region, buffer);
     assert(buffer_region(copy) == copy_region);
@@ -51,27 +51,27 @@ int main(void) {
   {
     buffer_t *buffer = make_buffer(region);
     assert(strcmp(buffer_to_string(region, buffer), "") == 0);
-    buffer_append_char(buffer, 'a');
+    write_char(buffer, 'a');
     assert(strcmp(buffer_to_string(region, buffer), "a") == 0);
-    buffer_append_char(buffer, 'b');
+    write_char(buffer, 'b');
     assert(strcmp(buffer_to_string(region, buffer), "ab") == 0);
-    buffer_append_char(buffer, 'c');
+    write_char(buffer, 'c');
     assert(strcmp(buffer_to_string(region, buffer), "abc") == 0);
   }
 
   {
     buffer_t *buffer = make_buffer(region);
-    buffer_append_string(buffer, "abc");
-    buffer_append_string(buffer, "def");
+    write_string(buffer, "abc");
+    write_string(buffer, "def");
     assert(strcmp(buffer_to_string(region, buffer), "abcdef") == 0);
-    buffer_append_substring(buffer, "012345", 1, 4);
+    write_substring(buffer, "012345", 1, 4);
     assert(strcmp(buffer_to_string(region, buffer), "abcdef123") == 0);
   }
 
   {
     buffer_t *buffer = make_buffer(region);
     for (size_t i = 0; i < 1000; i++) {
-      buffer_append_char(buffer, 'a');
+      write_char(buffer, 'a');
     }
     assert(buffer_length(buffer) == 1000);
     assert(buffer_get_byte(buffer, 0) == 'a');

@@ -66,19 +66,19 @@ int main(void) {
   {
     buffer_t *buffer = make_buffer();
     assert(string_equal("", buffer_to_string(buffer)));
-    buffer_append_char(buffer, 'a');
+    write_char(buffer, 'a');
     assert(string_equal("a", buffer_to_string(buffer)));
-    buffer_append_char(buffer, 'b');
+    write_char(buffer, 'b');
     assert(string_equal("ab", buffer_to_string(buffer)));
-    buffer_append_char(buffer, 'c');
+    write_char(buffer, 'c');
     assert(string_equal("abc", buffer_to_string(buffer)));
     buffer_free(buffer);
   }
 
   {
     buffer_t *buffer = make_buffer();
-    buffer_append_string(buffer, "abc");
-    buffer_append_string(buffer, "def");
+    write_string(buffer, "abc");
+    write_string(buffer, "def");
     assert(string_equal("abcdef", buffer_to_string(buffer)));
     buffer_free(buffer);
   }

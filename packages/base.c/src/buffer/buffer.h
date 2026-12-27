@@ -31,8 +31,5 @@ void buffer_put_bytes(buffer_t *self, size_t index, const uint8_t *bytes, size_t
 
 void buffer_append_byte(buffer_t *self, uint8_t byte);
 void buffer_append_bytes(buffer_t *self, const uint8_t *bytes, size_t count);
-void buffer_append_char(buffer_t *self, char c);
-void buffer_append_string(buffer_t *self, const char *string);
-void buffer_append_substring(buffer_t *self, const char *string, size_t start, size_t end);
 
 char *buffer_to_string(region_t *region, const buffer_t *self);
