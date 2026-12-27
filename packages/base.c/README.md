@@ -28,3 +28,4 @@
 | `random` | 随机整数与浮点数 |
 | [lexer](src/lexer/README.md) | 不透明 lexer/token、位置与词法消费 |
 | [sexp](src/sexp/README.md) | 带源码位置的 s-expression ADT 与解析器 |
+| [json](src/json/README.md) | JSON ADT 与解析器 |

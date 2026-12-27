@@ -29,8 +29,8 @@ bool is_list_sexp(const sexp_t *self);
 
 const char *symbol_sexp_content(const sexp_t *self);
 const char *string_sexp_content(const sexp_t *self);
-int64_t int_sexp_content(const sexp_t *self);
-double float_sexp_content(const sexp_t *self);
+int64_t int_sexp_value(const sexp_t *self);
+double float_sexp_value(const sexp_t *self);
 
 size_t list_sexp_length(const sexp_t *self);
 const sexp_t *list_sexp_get(const sexp_t *self, size_t index);

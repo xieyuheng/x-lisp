@@ -447,12 +447,12 @@ const char *string_sexp_content(const sexp_t *self) {
   return self->as.string;
 }
 
-int64_t int_sexp_content(const sexp_t *self) {
+int64_t int_sexp_value(const sexp_t *self) {
   assert(is_int_sexp(self));
   return self->as.int_value;
 }
 
-double float_sexp_content(const sexp_t *self) {
+double float_sexp_value(const sexp_t *self) {
   assert(is_float_sexp(self));
   return self->as.float_value;
 }

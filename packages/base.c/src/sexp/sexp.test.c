@@ -40,15 +40,15 @@ int main(void) {
 
     const sexp_t *integer = sexp_document_get(document, 1);
     assert(is_int_sexp(integer));
-    assert(int_sexp_content(integer) == 123);
+    assert(int_sexp_value(integer) == 123);
 
     const sexp_t *negative = sexp_document_get(document, 2);
     assert(is_int_sexp(negative));
-    assert(int_sexp_content(negative) == -2);
+    assert(int_sexp_value(negative) == -2);
 
     const sexp_t *floating = sexp_document_get(document, 3);
     assert(is_float_sexp(floating));
-    assert(float_sexp_content(floating) == 3.5);
+    assert(float_sexp_value(floating) == 3.5);
 
     const sexp_t *string = sexp_document_get(document, 4);
     assert(is_string_sexp(string));
@@ -103,7 +103,7 @@ int main(void) {
     ));
     assert(string_equal(symbol_sexp_content(list_sexp_get(curly, 1)), ":x"));
     assert(is_int_sexp(list_sexp_get(curly, 2)));
-    assert(int_sexp_content(list_sexp_get(curly, 2)) == 1);
+    assert(int_sexp_value(list_sexp_get(curly, 2)) == 1);
   }
 
   {
@@ -167,22 +167,22 @@ int main(void) {
     ));
 
     assert(is_int_sexp(sexp_document_get(document, 3)));
-    assert(int_sexp_content(sexp_document_get(document, 3)) == 42);
+    assert(int_sexp_value(sexp_document_get(document, 3)) == 42);
     assert(is_int_sexp(sexp_document_get(document, 4)));
-    assert(int_sexp_content(sexp_document_get(document, 4)) == -7);
+    assert(int_sexp_value(sexp_document_get(document, 4)) == -7);
     assert(is_int_sexp(sexp_document_get(document, 5)));
-    assert(int_sexp_content(sexp_document_get(document, 5)) == 5);
+    assert(int_sexp_value(sexp_document_get(document, 5)) == 5);
     assert(is_int_sexp(sexp_document_get(document, 6)));
-    assert(int_sexp_content(sexp_document_get(document, 6)) == 255);
+    assert(int_sexp_value(sexp_document_get(document, 6)) == 255);
     assert(is_int_sexp(sexp_document_get(document, 7)));
-    assert(int_sexp_content(sexp_document_get(document, 7)) == 8);
+    assert(int_sexp_value(sexp_document_get(document, 7)) == 8);
 
     assert(is_float_sexp(sexp_document_get(document, 8)));
-    assert(float_sexp_content(sexp_document_get(document, 8)) == 3.14);
+    assert(float_sexp_value(sexp_document_get(document, 8)) == 3.14);
     assert(is_float_sexp(sexp_document_get(document, 9)));
-    assert(float_sexp_content(sexp_document_get(document, 9)) == 1000.0);
+    assert(float_sexp_value(sexp_document_get(document, 9)) == 1000.0);
     assert(is_float_sexp(sexp_document_get(document, 10)));
-    assert(float_sexp_content(sexp_document_get(document, 10)) == 0.5);
+    assert(float_sexp_value(sexp_document_get(document, 10)) == 0.5);
 
     for (size_t i = 11; i < 20; i++) {
       const sexp_t *form = sexp_document_get(document, i);

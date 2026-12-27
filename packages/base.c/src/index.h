@@ -22,3 +22,4 @@
 #include "random/index.h"
 #include "lexer/index.h"
 #include "sexp/index.h"
+#include "json/index.h"
