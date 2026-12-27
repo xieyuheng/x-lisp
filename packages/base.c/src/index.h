@@ -20,3 +20,4 @@
 #include "fs/index.h"
 #include "time/index.h"
 #include "random/index.h"
+#include "lexer/index.h"
