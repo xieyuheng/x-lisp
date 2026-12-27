@@ -8,6 +8,12 @@ static list_t *test_lex(region_t *region, const char *string) {
   return tokens;
 }
 
+static const token_t *single_token(region_t *region, const char *source) {
+  list_t *tokens = test_lex(region, source);
+  assert(list_length(tokens) == 1);
+  return list_first(tokens);
+}
+
 int main(void) {
   region_t *region = make_region();
 
@@ -273,6 +279,63 @@ int main(void) {
 
     assert(lexer_next_token(region, lexer) == NULL);
     region_free(lexer_region);
+  }
+
+  {
+    const char *ints[] = {
+      "0", "1", "-1", "+1", "0b101", "-0b11", "0xFF", "-0x10", "010",
+    };
+    size_t count = sizeof(ints) / sizeof(ints[0]);
+    for (size_t i = 0; i < count; i++) {
+      const token_t *token = single_token(region, ints[i]);
+      assert(is_int_token(token));
+      assert(string_equal(token_content(token), ints[i]));
+    }
+  }
+
+  {
+    const char *floats[] = {
+      "1.0", "0.0", "-1.0", ".5", "1.", "1e3", "-2.5e+2", "1.e2", "+.5",
+    };
+    size_t count = sizeof(floats) / sizeof(floats[0]);
+    for (size_t i = 0; i < count; i++) {
+      const token_t *token = single_token(region, floats[i]);
+      assert(is_float_token(token));
+      assert(string_equal(token_content(token), floats[i]));
+    }
+  }
+
+  {
+    const char *symbols[] = {
+      "2-torus",
+      "3-sphere",
+      "3f2c1",
+      "123abc",
+      "1+2",
+      "1:2",
+      "1/2",
+      "1.2.3",
+      "0xZZ",
+      "0b102",
+      "1e",
+      "08",
+      "09",
+      "nan",
+      "inf",
+      "infinity",
+      "0x1p2",
+      "-",
+      "+",
+      ".",
+      ":x",
+      "#a",
+    };
+    size_t count = sizeof(symbols) / sizeof(symbols[0]);
+    for (size_t i = 0; i < count; i++) {
+      const token_t *token = single_token(region, symbols[i]);
+      assert(is_symbol_token(token));
+      assert(string_equal(token_content(token), symbols[i]));
+    }
   }
 
   region_free(region);

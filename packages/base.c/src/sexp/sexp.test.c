@@ -141,6 +141,56 @@ int main(void) {
   }
 
   {
+    sexp_document_t *document = parse(
+      region,
+      "2-torus 3-sphere 3f2c1 42 -7 0b101 0xFF 010 3.14 1e3 .5 08 nan inf 1e 1.2.3 123abc 1+2 1:2 1/2"
+    );
+    assert(sexp_document_length(document) == 20);
+
+    assert(is_symbol_sexp(sexp_document_get(document, 0)));
+    assert(string_equal(
+      symbol_sexp_content(sexp_document_get(document, 0)),
+      "2-torus"
+    ));
+    assert(sexp_location(sexp_document_get(document, 0)).span.start.index == 0);
+    assert(sexp_location(sexp_document_get(document, 0)).span.end.index == 7);
+
+    assert(is_symbol_sexp(sexp_document_get(document, 1)));
+    assert(string_equal(
+      symbol_sexp_content(sexp_document_get(document, 1)),
+      "3-sphere"
+    ));
+    assert(is_symbol_sexp(sexp_document_get(document, 2)));
+    assert(string_equal(
+      symbol_sexp_content(sexp_document_get(document, 2)),
+      "3f2c1"
+    ));
+
+    assert(is_int_sexp(sexp_document_get(document, 3)));
+    assert(int_sexp_content(sexp_document_get(document, 3)) == 42);
+    assert(is_int_sexp(sexp_document_get(document, 4)));
+    assert(int_sexp_content(sexp_document_get(document, 4)) == -7);
+    assert(is_int_sexp(sexp_document_get(document, 5)));
+    assert(int_sexp_content(sexp_document_get(document, 5)) == 5);
+    assert(is_int_sexp(sexp_document_get(document, 6)));
+    assert(int_sexp_content(sexp_document_get(document, 6)) == 255);
+    assert(is_int_sexp(sexp_document_get(document, 7)));
+    assert(int_sexp_content(sexp_document_get(document, 7)) == 8);
+
+    assert(is_float_sexp(sexp_document_get(document, 8)));
+    assert(float_sexp_content(sexp_document_get(document, 8)) == 3.14);
+    assert(is_float_sexp(sexp_document_get(document, 9)));
+    assert(float_sexp_content(sexp_document_get(document, 9)) == 1000.0);
+    assert(is_float_sexp(sexp_document_get(document, 10)));
+    assert(float_sexp_content(sexp_document_get(document, 10)) == 0.5);
+
+    for (size_t i = 11; i < 20; i++) {
+      const sexp_t *form = sexp_document_get(document, i);
+      assert(is_symbol_sexp(form));
+    }
+  }
+
+  {
     struct position_t origin = { .index = 10, .row = 2, .column = 3 };
     sexp_document_t *document = parse_sexp_document(
       region,

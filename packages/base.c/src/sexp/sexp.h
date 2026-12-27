@@ -1,48 +1,14 @@
 #pragma once
 
-// Located s-expression ADT and parser.
+// 带源码位置的 s-expression ADT 与解析器。
 //
-// Syntax:
-// - Whitespace is ignored.
-// - A line comment starts with `;` at a token boundary and runs to the end of
-//   the line. Comments are ignored and never produce nodes.
-// - Double-quoted strings are decoded by the lexer.
-// - Integers and floats are parsed into int64_t and double.
-// - Other non-blank, non-bracket, non-quotation-mark words are symbols.
+// 语法、word 切分、int/float/symbol 分类、归一化、位置和所有权规则
+// 详见同目录 README.md。
 //
-// Syntax normalization:
-// - `(...)` produces a list sexp.
-// - `[...]` produces a list whose first element is the symbol
-//   `@square-bracket`.
-// - `{...}` produces a list whose first element is the symbol
-//   `@curly-bracket`.
-// - `'x` produces `(@quote x)`.
-// - `` `x `` produces `(@quasiquote x)`.
-// - `,x` produces `(@unquote x)`.
-// - `()` produces an empty list.
-//
-// Locations:
-// - Every sexp is located with a `source_location_t` containing a region-owned
-//   pathname copy and a span. Span indices are character indices, not byte
-//   indices.
-// - Atom spans cover their token. List spans cover the opening token through
-//   the closing token. A normalized bracket head symbol spans the opening
-//   bracket. A normalized quote list spans from the quotation mark through the
-//   operand; its synthetic head symbol spans the quotation mark.
-// - The document location spans from `origin` to the final lexer position.
-//
-// Errors:
-// - Syntax errors print a diagnostic to stderr and exit(1).
-//
-// Ownership:
-// - `region` owns the document, all sexp nodes, their strings, element arrays,
-//   and the pathname copy.
-// - `source` is borrowed only during this call.
-// - Returned pointers are immutable and valid while the region is alive.
-// - Variant accessors require the corresponding `is_*_sexp` predicate to hold.
-// - `sexp_document_get` requires `index < sexp_document_length(document)`.
-//
-// Parse all top-level forms in `source` into a document.
+// 解析 source 中全部顶层 form 为 document：
+// - `region` 拥有 document、sexp 节点、字符串、元素数组和 pathname 副本。
+// - `source` 只在本次调用期间借用。
+// - `origin` 是 source 首字符在完整文件中的位置。
 sexp_document_t *parse_sexp_document(
   region_t *region,
   const char *pathname,
