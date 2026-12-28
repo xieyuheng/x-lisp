@@ -3,4 +3,4 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Join-Path $PSScriptRoot '..')
-npx.cmd oxfmt src --write
+node ./node_modules/oxfmt/bin/oxfmt src --write

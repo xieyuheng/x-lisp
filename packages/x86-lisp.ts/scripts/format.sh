@@ -2,4 +2,4 @@
 
 set -e
 
-npx oxfmt src --write
+node ./node_modules/oxfmt/bin/oxfmt src --write
