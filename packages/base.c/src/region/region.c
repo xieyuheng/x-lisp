@@ -85,9 +85,8 @@ void *region_alloc_aligned(region_t *self, size_t size, size_t alignment) {
   assert(alignment > 0);
   assert((alignment & (alignment - 1)) == 0); // power of two
 
-  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
   // Never return memory less aligned than malloc would.
-  size_t min_alignment = _Alignof(max_align_t);
+  size_t min_alignment = REGION_MALLOC_ALIGNMENT;
   if (alignment < min_alignment) alignment = min_alignment;
 
   region_chunk_t *chunk = self->current_chunk;
@@ -119,15 +118,13 @@ void *region_alloc_zeroed_aligned(region_t *self, size_t size, size_t alignment)
 }
 
 void *region_alloc(region_t *self, size_t size) {
-  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
   // Delegate to region_alloc_aligned to match malloc's alignment guarantee.
-  return region_alloc_aligned(self, size, _Alignof(max_align_t));
+  return region_alloc_aligned(self, size, REGION_MALLOC_ALIGNMENT);
 }
 
 void *region_alloc_zeroed(region_t *self, size_t size) {
-  // malloc guarantees alignment suitable for any fundamental C type, i.e. max_align_t.
   // Delegate to region_alloc_zeroed_aligned to match malloc's alignment guarantee.
-  return region_alloc_zeroed_aligned(self, size, _Alignof(max_align_t));
+  return region_alloc_zeroed_aligned(self, size, REGION_MALLOC_ALIGNMENT);
 }
 
 region_mark_t region_mark(const region_t *self) {

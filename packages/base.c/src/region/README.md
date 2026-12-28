@@ -43,7 +43,8 @@ region_mark_t region_mark(const region_t *self);
 void region_rewind(region_t *self, region_mark_t mark);
 ```
 
-`region_alloc*` 返回的指针至少满足 `_Alignof(max_align_t)` 对齐（与 `malloc` 一致）。
+`region_alloc*` 返回的指针至少满足 `REGION_MALLOC_ALIGNMENT` 对齐（与 `malloc` 一致）。
+在非 MSVC 平台上该宏展开为 `_Alignof(max_align_t)`；MSVC 的 UCRT 头文件在 C 模式下不提供 `max_align_t`，因此使用 `2 * sizeof(void *)`。
 
 # 生命周期规则
 

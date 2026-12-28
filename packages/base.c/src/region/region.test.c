@@ -5,13 +5,13 @@ int main(void) {
 
   uint8_t *first = region_alloc(region, 1);
   assert(first);
-  assert(((uintptr_t) first % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) first % REGION_MALLOC_ALIGNMENT) == 0);
   first[0] = 42;
 
   uint8_t *second = region_alloc(region, 17);
   assert(second);
   assert(second != first);
-  assert(((uintptr_t) second % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) second % REGION_MALLOC_ALIGNMENT) == 0);
 
   region_clear(region);
   uint8_t *reused = region_alloc(region, 1);
@@ -20,7 +20,7 @@ int main(void) {
   size_t chunk_size = 64 * 1024;
   uint8_t *big = region_alloc(region, chunk_size);
   assert(big);
-  assert(((uintptr_t) big % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) big % REGION_MALLOC_ALIGNMENT) == 0);
   big[0] = 1;
   big[chunk_size - 1] = 2;
   assert(big[0] == 1);
@@ -34,9 +34,9 @@ int main(void) {
   assert(p1);
   assert(p2);
   assert(p3);
-  assert(((uintptr_t) p1 % _Alignof(max_align_t)) == 0);
-  assert(((uintptr_t) p2 % _Alignof(max_align_t)) == 0);
-  assert(((uintptr_t) p3 % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) p1 % REGION_MALLOC_ALIGNMENT) == 0);
+  assert(((uintptr_t) p2 % REGION_MALLOC_ALIGNMENT) == 0);
+  assert(((uintptr_t) p3 % REGION_MALLOC_ALIGNMENT) == 0);
   assert(p1 != p2);
   assert(p2 != p3);
 
@@ -59,11 +59,11 @@ int main(void) {
 
   uint8_t *a3 = region_alloc_aligned(region, 7, 1);
   assert(a3);
-  assert(((uintptr_t) a3 % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) a3 % REGION_MALLOC_ALIGNMENT) == 0);
 
   uint8_t *a4 = region_alloc(region, 13);
   assert(a4);
-  assert(((uintptr_t) a4 % _Alignof(max_align_t)) == 0);
+  assert(((uintptr_t) a4 % REGION_MALLOC_ALIGNMENT) == 0);
 
   uint8_t *large = region_alloc(region, 60000);
   assert(large);

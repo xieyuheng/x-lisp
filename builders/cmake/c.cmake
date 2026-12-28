@@ -49,7 +49,11 @@ function(x_add_c_package name)
     set(test_target "${target}.test.${test_name}")
     add_executable(${test_target} "${test_source}")
     target_link_libraries(${test_target} PRIVATE ${target})
-    add_test(NAME "${test_target}" COMMAND ${test_target})
+    add_test(
+      NAME "${test_target}"
+      COMMAND ${test_target}
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
   endforeach()
 
   file(GLOB_RECURSE snapshot_sources CONFIGURE_DEPENDS
