@@ -3,4 +3,4 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Join-Path $PSScriptRoot '..')
-npx.cmd tsc --noEmit --watch
+pnpm exec tsc --noEmit --watch

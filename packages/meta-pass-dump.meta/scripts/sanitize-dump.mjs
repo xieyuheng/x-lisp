@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { relative, dirname, sep } from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
 import { fileURLToPath } from "node:url"
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
@@ -11,6 +12,19 @@ function normalizePath(path) {
 }
 
 const projectRootNormalized = normalizePath(projectRoot)
+const transientWriteErrors = new Set(["EBUSY", "EPERM", "EACCES", "UNKNOWN"])
+
+async function writeFileWithRetry(filepath, content, attempts = 10) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      writeFileSync(filepath, content)
+      return
+    } catch (error) {
+      if (attempt >= attempts || !transientWriteErrors.has(error.code)) throw error
+      await sleep(attempt * 100)
+    }
+  }
+}
 
 for (const filepath of process.argv.slice(2)) {
   let content = readFileSync(filepath, "utf-8")
@@ -20,5 +34,5 @@ for (const filepath of process.argv.slice(2)) {
     const rel = relative(pkgDir, normalized).replaceAll(sep, "/")
     return `"${rel}"`
   })
-  writeFileSync(filepath, content)
+  await writeFileWithRetry(filepath, content)
 }

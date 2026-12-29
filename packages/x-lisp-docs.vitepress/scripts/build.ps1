@@ -5,4 +5,4 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 Set-Location (Join-Path $PSScriptRoot '..')
-npx.cmd vitepress build .
+pnpm exec vitepress build .

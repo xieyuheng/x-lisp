@@ -2,4 +2,4 @@
 
 set -e
 
-npx tsc --noEmit
+pnpm exec tsc --noEmit

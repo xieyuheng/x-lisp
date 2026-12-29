@@ -3,4 +3,4 @@
 set -e
 
 cd "$(dirname "$0")/.."
-npx vitepress preview .
+pnpm exec vitepress preview .

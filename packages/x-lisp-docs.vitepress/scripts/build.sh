@@ -3,4 +3,4 @@
 set -e
 
 cd "$(dirname "$0")/.."
-npx vitepress build .
+pnpm exec vitepress build .

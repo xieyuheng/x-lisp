@@ -2,4 +2,4 @@
 
 set -e
 
-node ./node_modules/oxfmt/bin/oxfmt src --write
+pnpm exec oxfmt src --write
